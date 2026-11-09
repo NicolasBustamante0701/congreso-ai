@@ -92,6 +92,16 @@ def test_materia_ignora_acentos_y_palabras_vacias():
     assert _keywords_materia("ley de la") == []
 
 
+def test_materia_ignora_relleno_de_pregunta():
+    # Antes "VER" quedaba como palabra clave y la coincidencia parcial traía
+    # el proyecto del "derecho a la VERdad" y el de "VERificación catastral".
+    kw = _keywords_materia("dame los proyectos que tienen que ver con transporte aéreo")
+    assert kw == ["TRANSPORTE", "AEREO"]
+    assert not _coincide_materia(
+        "PROPOSICIÓN LEGISLATIVA DE REFORMA CONSTITUCIONAL QUE RECONOCE COMO DERECHO "
+        "FUNDAMENTAL EL DERECHO A LA VERDAD", kw)
+
+
 async def test_materia_con_dias_filtra_por_tema():
     from datetime import datetime
     from unittest.mock import AsyncMock, patch
@@ -467,3 +477,37 @@ async def test_detalle_rechaza_paginas_fuera_del_indice(monkeypatch):
     monkeypatch.setattr(scraper, "_indices_comisiones", indices)
     r = await scraper.fetch_comision_detalle("https://evil.com/comision/")
     assert "error" in r
+
+
+def test_materia_acepta_otro_genero_pero_no_otra_palabra():
+    from scraper import _palabra_coincide
+    assert _coincide_materia("PROMUEVE LA CONECTIVIDAD AÉREA INTERREGIONAL", ["AEREO"])
+    assert _coincide_materia("RETRASOS AÉREOS INJUSTIFICADOS", ["AEREO"])
+    assert _palabra_coincide("SEGURA", "SEGURO")
+    assert not _palabra_coincide("SEGURIDAD", "SEGURO")
+    assert not _coincide_materia("DERECHO A LA VERDAD", ["VERDE"])
+
+
+async def test_busqueda_agrega_relacionados_marcados_y_ordenados():
+    from unittest.mock import AsyncMock, patch
+
+    import scraper
+
+    def p(n, titulo):
+        return {"pleyNum": n, "proyectoLey": f"{n:05d}-2026-2031-CD", "_perPar": 2026, "_camara": "D",
+                "titulo": titulo}
+    items = [p(1, "LEY DEL TRANSPORTE PÚBLICO EN BICICLETA"),
+             p(2, "LEY QUE PROTEGE A PASAJEROS FRENTE A RETRASOS AÉREOS"),
+             p(3, "LEY DE PROMOCIÓN DEL TRANSPORTE AÉREO"),
+             p(4, "LEY DE TRANSPORTE URBANO"),
+             p(5, "DERECHO FUNDAMENTAL A LA VERDAD")]
+    with patch.object(scraper, "_spley_proyectos", new=AsyncMock(return_value=items)):
+        r = await scraper._fetch_spley_por_materia(
+            "dame los proyectos que tienen que ver con transporte aéreo", relacionados=True)
+        # Sin relacionados (lo que usa Diana) sigue siendo estricto.
+        r2 = await scraper._fetch_spley_por_materia("transporte aéreo")
+    nums = [i["numero"][:5] for i in r["items"]]
+    assert nums == ["00003", "00002", "00001", "00004"]   # "aéreo" (más raro) antes que "transporte"
+    assert "coincide_solo" not in r["items"][0]
+    assert r["items"][1]["coincide_solo"] == ["aéreo"]
+    assert [i["numero"][:5] for i in r2["items"]] == ["00003"]

@@ -23,18 +23,27 @@ TIMEOUT_FUENTE = 25
 
 
 def _palabras(q: str) -> list[str]:
-    return [w for w in re.findall(r"\w+", q.lower()) if len(w) >= 3]
+    # Mismas palabras clave que la búsqueda de proyectos (mayúsculas, sin
+    # acentos ni relleno): con "dame", "ver", etc. como palabras obligatorias,
+    # una pregunta escrita en frase nunca encontraba nada en la agenda.
+    from scraper import _keywords_materia
+    return _keywords_materia(q)
 
 
 async def _proyectos(q: str) -> dict:
-    from scraper import fetch_proyectos
-    r = await fetch_proyectos(materia=q, limit=10)
+    from scraper import _fetch_spley_por_materia, fetch_proyectos
+    # Con relacionados: primero los títulos con todas las palabras y después,
+    # marcados, los que tienen solo alguna ("retrasos aéreos" no dice
+    # "transporte" pero es lo que se busca en "transporte aéreo").
+    r = await _fetch_spley_por_materia(q, limit=40, relacionados=True)
+    if r is None:
+        r = await fetch_proyectos(materia=q, limit=10)
     if r.get("error"):
         return {"estado": "error", "detalle": r["error"]}
     items = r.get("items") or []
     return {"estado": "ok", "total": r.get("total_disponible") or len(items),
             "criterio": r.get("criterio") or f"título contiene «{q}»",
-            "items": [{k: p.get(k, "") for k in ("numero", "titulo", "estado", "fecha_presentacion", "camara", "enlace")}
+            "items": [{k: p.get(k, "") for k in ("numero", "titulo", "estado", "fecha_presentacion", "camara", "enlace", "coincide_solo")}
                       for p in items]}
 
 
@@ -43,9 +52,10 @@ async def _agenda(q: str) -> dict:
     r = await fetch_agenda_camaras(dias=14)
     if r.get("error"):
         return {"estado": "error", "detalle": r["error"]}
+    from scraper import _sin_acentos
     palabras = _palabras(q)
     def coincide(s):
-        texto = " ".join(str(s.get(k, "")) for k in ("tema", "lugar", "organiza", "camara")).lower()
+        texto = _sin_acentos(" ".join(str(s.get(k, "")) for k in ("tema", "lugar", "organiza", "camara")))
         return palabras and all(p in texto for p in palabras)
     items = [s for s in r.get("sesiones", []) if coincide(s)]
     return {"estado": "ok", "total": len(items), "criterio": "todas las palabras en tema, lugar u organizador",

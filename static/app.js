@@ -1617,14 +1617,20 @@
     };
     const fp = r.fuentes.proyectos, ft = r.fuentes.transcripciones, fa = r.fuentes.agenda;
     cont.innerHTML =
-      bloque('Proyectos de ley (SPLEY)', fp, (items) => items.map((p) => `
+      bloque('Proyectos de ley (SPLEY)', fp, (items) => items.map((p, i) => {
+        const solo = Array.isArray(p.coincide_solo) && p.coincide_solo.length ? p.coincide_solo : null;
+        // Separador antes del primer resultado que no tiene todas las palabras.
+        const sep = solo && !(items[i - 1] && items[i - 1].coincide_solo && items[i - 1].coincide_solo.length)
+          ? `<div class="lista-item m" style="opacity:.75;font-size:.85em">${i ? 'Relacionados: el título tiene solo alguna de las palabras' : 'Ningún título tiene todas las palabras. Estos tienen solo alguna:'}</div>` : '';
+        return `${sep}
         <div class="lista-item" role="group">
           <span class="lista-num">${esc(p.numero)}</span>
           <span class="lista-texto"><span class="t">${esc(p.titulo.charAt(0) + p.titulo.slice(1).toLowerCase())}</span>
-            <span class="m">${esc([p.camara, p.estado, p.fecha_presentacion].filter(Boolean).join(' · '))}</span></span>
+            <span class="m">${esc([p.camara, p.estado, p.fecha_presentacion, solo && `solo menciona: ${solo.join(', ')}`].filter(Boolean).join(' · '))}</span></span>
           <span class="lista-accion"><button class="d-btn d-btn--sm" data-expediente="${esc(p.numero)}">Abrir</button>
             <button class="d-btn d-btn--sm" data-seguir="${esc(p.numero)}" ${seguidos.has(p.numero) ? 'disabled' : ''}>${seguidos.has(p.numero) ? '✓ Siguiendo' : 'Seguir'}</button></span>
-        </div>`).join(''), 'Ningún título de proyecto contiene todas esas palabras. Prueba con menos palabras o un sinónimo.') +
+        </div>`;
+      }).join(''), 'Ningún título de proyecto contiene todas esas palabras. Prueba con menos palabras o un sinónimo.') +
       bloque('Dicho en sesiones transcritas', ft, (items) => items.map((t) => `
         <button class="lista-item" data-abrir-sesion="${esc(t.video_id)}" data-s="${t.start_s}" data-titulo="${esc(t.titulo)}" data-vivo="${t.en_vivo ? 1 : 0}">
           <span class="lista-cuando">${esc(t.ts)}</span>

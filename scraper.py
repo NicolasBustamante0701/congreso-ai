@@ -467,6 +467,16 @@ _STOPWORDS_MATERIA = {
     "LEY", "LEYES", "PROYECTO", "PROYECTOS", "PROPOSICION", "PROPOSICIONES",
     "LEGISLATIVA", "LEGISLATIVAS", "TEMA", "TEMAS", "MATERIA", "RELACIONADO",
     "RELACIONADOS", "REFERIDO", "REFERIDOS", "CONGRESO", "PERU",
+    # Relleno de una pregunta escrita como frase ("dame los proyectos que
+    # tienen que ver con transporte aéreo"): sin esto "VER" pasaba a ser
+    # palabra clave y en coincidencia parcial traía "VERDAD" y "VERIFICACIÓN".
+    "DAME", "DAMELOS", "QUIERO", "QUISIERA", "NECESITO", "MUESTRA", "MUESTRAME",
+    "MOSTRAR", "BUSCA", "BUSCAME", "BUSCAR", "ENCUENTRA", "CUAL", "CUALES",
+    "HAY", "EXISTEN", "TIENE", "TIENEN", "TENGA", "TENGAN", "VER", "VEAN",
+    "TRATA", "TRATAN", "TRATEN", "HABLAN", "HABLEN", "SON", "ESTAN", "TODO",
+    "TODOS", "TODAS", "RELACION", "RELACIONADA", "RELACIONADAS", "VINCULADO",
+    "VINCULADOS", "ACERCA", "RESPECTO", "REFERENTE", "REFERENTES", "FAVOR",
+    "ALGUN", "ALGUNOS", "ULTIMOS", "RECIENTES", "PRESENTADO", "PRESENTADOS",
 }
 
 
@@ -493,13 +503,50 @@ def _coincide_materia(titulo: str, keywords: list[str]) -> bool:
     if not keywords:
         return False
     palabras = re.findall(r"\w+", _sin_acentos(titulo or ""))
-    return all(any(w.startswith(kw) for w in palabras) for kw in keywords)
+    return all(any(_palabra_coincide(w, kw) for w in palabras) for kw in keywords)
 
 
-async def _fetch_spley_por_materia(materia: str, limit: int = 20, camara: str = None):
+def _palabra_coincide(palabra: str, kw: str) -> bool:
+    """
+    "AEREO" encuentra "AÉREOS" (prefijo) y también "AÉREA"/"AÉREAS" (mismo
+    término en otro género). La variante es palabra completa, no prefijo:
+    "SEGURO" encuentra "SEGURA" pero no "SEGURIDAD".
+    """
+    if palabra.startswith(kw):
+        return True
+    raiz = kw[:-2] if kw.endswith("ES") and len(kw) >= 6 else kw[:-1] if kw.endswith("S") else kw
+    if raiz[-1:] in ("O", "A", "E") and len(raiz) >= 5:
+        raiz = raiz[:-1]
+    return len(raiz) >= 4 and re.fullmatch(re.escape(raiz) + r"(?:O|A|E|OS|AS|ES)?", palabra) is not None
+
+
+def _relacionados_materia(items: list[dict], keywords: list[str]) -> list[tuple[dict, list[str]]]:
+    """
+    Títulos que contienen ALGUNA de las palabras pero no todas, con las que
+    contienen. Orden: más palabras primero y, a igualdad, la palabra menos
+    frecuente primero: en "transporte aéreo" lo que dice "aéreo" es más
+    específico que lo que dice "transporte" (bicicletas, mototaxis...).
+    """
+    frecuencia = {kw: sum(_coincide_materia(p.get("titulo"), [kw]) for p in items) for kw in keywords}
+    out = []
+    for p in items:
+        tiene = [kw for kw in keywords if _coincide_materia(p.get("titulo"), [kw])]
+        if tiene and len(tiene) < len(keywords):
+            out.append((p, tiene))
+    out.sort(key=lambda x: (-len(x[1]), min(frecuencia[kw] for kw in x[1])))
+    return out
+
+
+async def _fetch_spley_por_materia(materia: str, limit: int = 20, camara: str = None,
+                                   relacionados: bool = False):
     """
     SPLEY ignora strBusqueda (devuelve los recientes igual), así que se traen
     los ~300 proyectos más recientes y se filtra por título de este lado.
+
+    `relacionados` (solo la barra de búsqueda, donde el usuario ve cada
+    título): después de los que tienen todas las palabras agrega, marcados,
+    los que tienen solo alguna. Diana no lo usa: presentaría un proyecto de
+    "salud" como si fuera de "salud mental".
     """
     keywords = _keywords_materia(materia)
     if not keywords:
@@ -531,6 +578,23 @@ async def _fetch_spley_por_materia(materia: str, limit: int = 20, camara: str = 
     # aparece entera en un título. Ahí, y solo ahí, se acepta cualquiera de
     # las palabras, avisándolo. Con una o dos palabras ("salud mental") no:
     # traería todo lo de "salud" presentado como salud mental.
+    if relacionados and len(keywords) >= 2:
+        parciales = _relacionados_materia(all_items, keywords)
+        if parciales:
+            originales = {_sin_acentos(w): w.lower() for w in re.findall(r"\w+", materia or "")}
+            exactos = _format_proyectos(matches[:limit])["items"]
+            extra = _format_proyectos([p for p, _ in parciales][:max(0, limit - len(exactos))])["items"]
+            for item, (_, tiene) in zip(extra, parciales):
+                item["coincide_solo"] = [originales.get(kw, kw.lower()) for kw in tiene]
+            criterio = (f"{len(matches)} títulos contienen todas las palabras "
+                        f"({', '.join(keywords)}); debajo, marcados, {len(parciales)} que "
+                        f"contienen solo alguna. Revisados los {len(all_items)} proyectos "
+                        f"más recientes de SPLEY.")
+            logger.info("Materia %r: %d exactos + %d parciales de %d", materia,
+                        len(matches), len(parciales), len(all_items))
+            return {"criterio": criterio, "items": exactos + extra,
+                    "total_disponible": len(matches) + len(parciales)}
+
     if not matches and len(keywords) >= 3:
         matches = [p for p in all_items
                    if any(_coincide_materia(p.get("titulo"), [kw]) for kw in keywords)]

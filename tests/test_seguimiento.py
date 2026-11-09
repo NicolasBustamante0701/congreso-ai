@@ -81,7 +81,8 @@ def test_migracion_v1_a_v2_conserva_las_transcripciones(tmp_path):
 
 
 async def test_busqueda_informa_la_fuente_caida():
-    with patch("scraper.fetch_proyectos", AsyncMock(side_effect=RuntimeError("SPLEY caído"))), \
+    with patch("scraper._fetch_spley_por_materia", AsyncMock(return_value=None)), \
+         patch("scraper.fetch_proyectos", AsyncMock(side_effect=RuntimeError("SPLEY caído"))), \
          patch("scraper.fetch_agenda_camaras", AsyncMock(return_value={"sesiones": [
              {"tema": "Sesión sobre el canon minero", "lugar": "", "organiza": "", "camara": "Senado"}]})):
         r = await busqueda.buscar("canon minero")
