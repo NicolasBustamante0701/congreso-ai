@@ -73,3 +73,29 @@ def test_corrige_numerales_romanos_del_ocr():
     limpio = ocr.corregir_confusiones(texto)
     assert "El artículo II del Título Preliminar del Código Penal" in limpio
     assert "artículo III del" in limpio
+
+
+async def test_con_plazo_devuelve_lo_leido_y_sigue_en_segundo_plano(monkeypatch, tmp_path):
+    """
+    Un PDF escaneado de 27 páginas tardaba 85 s y la herramienta se cortaba a
+    los 60 sin devolver nada (791-2026-2031-CD). Con plazo, las primeras
+    páginas llegan a tiempo y el resto termina en la caché.
+    """
+    import asyncio
+
+    monkeypatch.setattr(ocr, "CACHE_DIR", tmp_path)
+    monkeypatch.setattr(ocr, "_vision_disponible", lambda: True)   # de a un lote
+
+    async def lento(imagenes):
+        await asyncio.sleep(0.05)
+        return "\n\n".join(f"[Página {n}]\ntexto {n}" for n, _ in imagenes)
+
+    monkeypatch.setattr(ocr, "_transcribir", lento)
+    data = _pdf(8)
+    texto, sin_leer = await ocr.transcribir_paginas(data, list(range(1, 9)), plazo=0.07)
+    assert "texto 1" in texto and "texto 8" not in texto
+    assert sin_leer and ocr.leyendo(data)
+
+    await ocr._en_curso[ocr._cache_path(data).stem]
+    texto, sin_leer = await ocr.transcribir_paginas(data, list(range(1, 9)))
+    assert sin_leer == [] and "texto 8" in texto

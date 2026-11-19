@@ -362,9 +362,10 @@ def _num_proyecto(numero) -> str:
 
     Conviven dos formatos: '14864/2025-CR' (periodo 2021-2026) y
     '00001-2026-2031-CR' (2026-2031). El nuevo lleva ceros a la izquierda, así
-    que se toman los dígitos iniciales sin ceros: '14864' y '1'.
+    que se toman los dígitos iniciales sin ceros: '14864' y '1'. Acepta un
+    prefijo como 'P.L. 791-2026-2031-CD', que es como lo escriben los usuarios.
     """
-    m = re.match(r"\s*0*(\d+)", str(numero or ""))
+    m = re.search(r"0*(\d+)", str(numero or ""))
     return m.group(1) if m else str(numero or "").strip()
 
 
@@ -424,6 +425,64 @@ def _periodos_de_numero(numero) -> list[int] | None:
     return None
 
 
+def _periodos_pedidos(periodo) -> list[int] | None:
+    """
+    Periodo que pidió el usuario, como lista de perParId: '2021-2026',
+    '2021', 'anterior' o 'unicameral' → [2021]; '2026-2031' o 'actual' →
+    [2026]. None si no se pidió ninguno (se busca en todos).
+    """
+    t = _sin_acentos(str(periodo or ""))
+    if not t.strip():
+        return None
+    m = re.search(r"(20\d{2})", t)
+    if m:
+        ini = int(m.group(1))
+        # "2026-2031" → 2026; "2021-2026" → 2021: manda el primer año.
+        return [ini]
+    if any(w in t for w in ("ANTERIOR", "UNICAMERAL", "PASADO")):
+        return [PER_PAR_ID]
+    if any(w in t for w in ("ACTUAL", "VIGENTE", "BICAMERAL", "NUEVO")):
+        return [PER_PAR_BICAMERAL]
+    return None
+
+
+def _etiqueta_periodos(items: list[dict]) -> str:
+    """'2026-2031 y 2021-2026' según los periodos que de verdad se revisaron."""
+    pers = sorted({p.get("_perPar") for p in items if p.get("_perPar")}, reverse=True)
+    return " y ".join(_periodo_desde_perpar(p) for p in pers)
+
+
+# Catálogo completo de cada periodo y cámara. lista-con-filtro IGNORA `size`
+# y `page` (verificado el 19/11/2026: size=5 devuelve los 14 864 proyectos de
+# 2021-2026, ~9 MB y ~6 s), así que cada búsqueda por tema o autor bajaba el
+# periodo entero. Se guarda un rato: el periodo vigente cambia en el día, el
+# anterior ya está cerrado.
+_catalogo_cache: dict[tuple[int, str], tuple[float, list[dict]]] = {}
+CATALOGO_TTL_VIGENTE = 10 * 60
+CATALOGO_TTL_CERRADO = 12 * 3600
+
+
+async def _catalogo(c, per: int, cod: str) -> list[dict]:
+    clave = (per, cod)
+    entrada = _catalogo_cache.get(clave)
+    if entrada and time.monotonic() < entrada[0]:
+        return entrada[1]
+    # Tope propio: el catálogo de 2021-2026 son ~9 MB y en frío llegó a
+    # tardar 25 s, justo el TIMEOUT general.
+    r = await c.post(f"{SPLEY_API}/proyecto-ley/lista-con-filtro",
+                     json={"page": 0, "size": 300, "perParId": per, "codTipoParl": cod},
+                     timeout=60)
+    if r.status_code != 200:
+        raise httpx.HTTPStatusError(f"SPLEY {r.status_code}", request=r.request, response=r)
+    items = r.json().get("data", {}).get("proyectos", []) or []
+    for p in items:
+        p["_perPar"] = per
+        p["_camara"] = cod
+    ttl = CATALOGO_TTL_VIGENTE if per >= max(await _periodos()) else CATALOGO_TTL_CERRADO
+    _catalogo_cache[clave] = (time.monotonic() + ttl, items)
+    return items
+
+
 async def _spley_proyectos(c, payload: dict, min_items: int = 1,
                            periodos: list[int] | None = None) -> list[dict]:
     """
@@ -431,16 +490,24 @@ async def _spley_proyectos(c, payload: dict, min_items: int = 1,
     más viejo, y devuelve los proyectos anotados con su periodo en `_perPar`.
     `periodos` restringe la búsqueda (ver _periodos_de_numero).
 
-    Sigue al periodo anterior en vez de cortar en el primero que responde:
-    2026-2031 abrió con un único proyecto, así que quedarse ahí dejaría la app
-    casi vacía durante semanas. Ordena por fecha de presentación descendente
-    para que la mezcla de periodos salga coherente.
+    Sigue al periodo anterior mientras no junte `min_items`. Para buscar por
+    tema o autor hay que pasar un `min_items` enorme: la API devuelve el
+    periodo entero, así que con 300 se cortaba siempre en 2026-2031 y Diana
+    decía que no podía buscar en el Congreso 2021-2026 (pasó el 19/11/2026
+    con la Ley 27037). Ordena por fecha de presentación descendente para que
+    la mezcla de periodos salga coherente.
     """
     out: list[dict] = []
+    # Sin filtros reales (comisionId) el pedido es el catálogo entero: va por
+    # la caché.
+    solo_catalogo = not (set(payload) - {"page", "size"})
     for per in periodos or await _periodos():
         camaras = list(CAMARAS) if per >= PER_PAR_BICAMERAL else ["C"]
         for cod in camaras:
             try:
+                if solo_catalogo:
+                    out.extend(await _catalogo(c, per, cod))
+                    continue
                 r = await c.post(f"{SPLEY_API}/proyecto-ley/lista-con-filtro",
                                  json={**payload, "perParId": per,
                                        "codTipoParl": cod})
@@ -455,6 +522,52 @@ async def _spley_proyectos(c, payload: dict, min_items: int = 1,
         if len(out) >= min_items:
             break
 
+    out.sort(key=lambda p: str(p.get("fecPresentacion") or ""), reverse=True)
+    return out
+
+
+async def _proyectos_por_numero(c, numero, periodos: list[int] | None = None) -> list[dict]:
+    """
+    Proyectos con ese número, pedidos con el filtro `pleyNum` de SPLEY — el
+    único filtro que la API respeta: un resultado en ~0.5 s, contra el
+    catálogo entero del periodo (6 s y 9 MB en 2021-2026).
+
+    Un número sin periodo ('791') puede existir en varios periodos y cámaras:
+    se devuelven todos, el más reciente primero. Si el número trae periodo o
+    cámara ('00791-2026-2031-CD', '14864/2025-CR') se busca solo ahí.
+    Lanza si ninguna consulta respondió: "SPLEY caído" no es "no existe".
+    """
+    objetivo = _num_proyecto(numero)
+    if not objetivo.isdigit():
+        return []
+    periodos = _periodos_de_numero(numero) or periodos or await _periodos()
+    cam = _camara_de_numero(numero)
+    combos = [(per, cod) for per in periodos
+              for cod in (CAMARAS if per >= PER_PAR_BICAMERAL else ["C"])
+              if cam is None or cod == cam]
+
+    async def una(per, cod):
+        r = await c.post(f"{SPLEY_API}/proyecto-ley/lista-con-filtro",
+                         json={"page": 0, "size": 20, "perParId": per,
+                               "codTipoParl": cod, "pleyNum": int(objetivo)})
+        r.raise_for_status()
+        out = []
+        # Se vuelve a comparar el número: si un día la API ignora el filtro
+        # (como ignora strBusqueda), devolvería el catálogo entero.
+        for p in r.json().get("data", {}).get("proyectos", []) or []:
+            if _num_proyecto(p.get("proyectoLey") or p.get("pleyNum")) == objetivo:
+                p["_perPar"] = per
+                p["_camara"] = cod
+                out.append(p)
+        return out
+
+    resultados = await asyncio.gather(*(una(*x) for x in combos), return_exceptions=True)
+    errores = [r for r in resultados if isinstance(r, Exception)]
+    if errores and len(errores) == len(resultados):
+        raise errores[0]
+    for e in errores:
+        logger.debug("spley por número %s: %s", numero, e)
+    out = [p for r in resultados if not isinstance(r, Exception) for p in r]
     out.sort(key=lambda p: str(p.get("fecPresentacion") or ""), reverse=True)
     return out
 
@@ -538,10 +651,12 @@ def _relacionados_materia(items: list[dict], keywords: list[str]) -> list[tuple[
 
 
 async def _fetch_spley_por_materia(materia: str, limit: int = 20, camara: str = None,
-                                   relacionados: bool = False):
+                                   relacionados: bool = False,
+                                   periodos: list[int] | None = None):
     """
-    SPLEY ignora strBusqueda (devuelve los recientes igual), así que se traen
-    los ~300 proyectos más recientes y se filtra por título de este lado.
+    SPLEY ignora strBusqueda (devuelve los recientes igual), así que se trae
+    el catálogo de cada periodo (2026-2031 y 2021-2026, o solo el de
+    `periodos`) y se filtra por título de este lado.
 
     `relacionados` (solo la barra de búsqueda, donde el usuario ve cada
     título): después de los que tienen todas las palabras agrega, marcados,
@@ -552,13 +667,12 @@ async def _fetch_spley_por_materia(materia: str, limit: int = 20, camara: str = 
     if not keywords:
         return None
 
-    # min_items=300 fuerza a barrer todos los periodos: el actual todavía tiene
-    # muy pocos proyectos y una búsqueda por materia sin el periodo anterior no
-    # encontraría nada.
+    # Todos los periodos, siempre: con min_items=300 se cortaba en 2026-2031
+    # (que ya pasa de 300) y nunca se miraba el Congreso 2021-2026.
     try:
         async with _client() as c:
             all_items = await _spley_proyectos(c, {"page": 0, "size": 300},
-                                               min_items=300)
+                                               min_items=10**9, periodos=periodos)
         if not all_items:
             return None
     except Exception as _e:
@@ -571,9 +685,10 @@ async def _fetch_spley_por_materia(materia: str, limit: int = 20, camara: str = 
     if cod_camara:
         all_items = [p for p in all_items if p.get("_camara") == cod_camara]
     matches = [p for p in all_items if _coincide_materia(p.get("titulo"), keywords)]
+    revisados = (f"Revisados los {len(all_items)} proyectos de SPLEY de los periodos "
+                 f"{_etiqueta_periodos(all_items)}")
     criterio = (f"Títulos que contienen TODAS estas palabras: {', '.join(keywords)}. "
-                f"Revisados los {len(all_items)} proyectos más recientes de SPLEY; "
-                f"los más antiguos no se revisaron.")
+                f"{revisados}.")
     # Una lista de sinónimos ("hospitales medicamentos medicos...") casi nunca
     # aparece entera en un título. Ahí, y solo ahí, se acepta cualquiera de
     # las palabras, avisándolo. Con una o dos palabras ("salud mental") no:
@@ -588,8 +703,7 @@ async def _fetch_spley_por_materia(materia: str, limit: int = 20, camara: str = 
                 item["coincide_solo"] = [originales.get(kw, kw.lower()) for kw in tiene]
             criterio = (f"{len(matches)} títulos contienen todas las palabras "
                         f"({', '.join(keywords)}); debajo, marcados, {len(parciales)} que "
-                        f"contienen solo alguna. Revisados los {len(all_items)} proyectos "
-                        f"más recientes de SPLEY.")
+                        f"contienen solo alguna. {revisados}.")
             logger.info("Materia %r: %d exactos + %d parciales de %d", materia,
                         len(matches), len(parciales), len(all_items))
             return {"criterio": criterio, "items": exactos + extra,
@@ -600,24 +714,32 @@ async def _fetch_spley_por_materia(materia: str, limit: int = 20, camara: str = 
                    if any(_coincide_materia(p.get("titulo"), [kw]) for kw in keywords)]
         criterio = (f"COINCIDENCIA PARCIAL: ningún título contiene todas las palabras; "
                     f"se muestran los que contienen AL MENOS UNA de: {', '.join(keywords)}. "
-                    f"Revisados los {len(all_items)} proyectos más recientes de SPLEY. "
-                    f"Aclarale al usuario que es una coincidencia parcial.")
+                    f"{revisados}. Aclárale al usuario que es una coincidencia parcial.")
     logger.info("Materia %r: %d de %d títulos coinciden", materia, len(matches), len(all_items))
 
     if not matches:
         return {"sin_datos": True,
                 "criterio": criterio,
-                "mensaje": (f"Ningún título de los {len(all_items)} proyectos más recientes "
-                            f"trata sobre '{materia}'. No inventes proyectos: decile al "
-                            f"usuario que no se encontraron.")}
+                "mensaje": (f"Ningún título de los {len(all_items)} proyectos de los "
+                            f"periodos {_etiqueta_periodos(all_items)} contiene "
+                            f"'{materia}'. No inventes proyectos: dile al usuario que "
+                            f"no se encontraron con esas palabras en el título y sugiere "
+                            f"otras (un proyecto puede nombrar la ley de otra forma).")}
 
     resultado = _format_proyectos(matches[:limit], total_disponible=len(matches))
     return {"criterio": criterio, **resultado}
 
 
 async def fetch_proyectos(autor=None, comision=None, numero=None, materia=None,
-                          legislatura="2021-2026", limit=None, dias=None, camara=None):
+                          periodo=None, limit=None, dias=None, camara=None):
+    """
+    `periodo` ('2021-2026', '2026-2031', 'anterior'...) limita la búsqueda a
+    ese periodo parlamentario; sin él se busca en todos. Antes había un
+    `legislatura="2021-2026"` que no se usaba para nada.
+    """
     from datetime import timedelta
+
+    periodos = _periodos_pedidos(periodo)
 
     # `dias` es una ventana temporal cerrada ("los últimos 15 días"), no una
     # muestra: con el default de 20 una consulta legítima devolvía 20 de 89 y
@@ -631,9 +753,26 @@ async def fetch_proyectos(autor=None, comision=None, numero=None, materia=None,
 
         # Materia: SPLEY ignores strBusqueda for topic searches — use client-side filter
         if materia and not dias:
-            result = await _fetch_spley_por_materia(materia, limit, camara=camara)
+            result = await _fetch_spley_por_materia(materia, limit, camara=camara,
+                                                    periodos=periodos)
             if result is not None:
                 return result
+
+        # Por número: filtro pleyNum del lado de SPLEY, en todos los periodos.
+        if numero:
+            try:
+                items = await _proyectos_por_numero(c, numero, periodos=periodos)
+            except Exception as _e:
+                logger.warning("fetch_proyectos número %s: %s", numero, _e)
+                return {"error": "No se pudo conectar con el sistema SPLEY del Congreso. "
+                                 "Consulta https://wb2server.congreso.gob.pe/spley-portal/"}
+            cod_camara = _codigo_camara(camara)
+            if cod_camara:
+                items = [p for p in items if p.get("_camara") == cod_camara]
+            if not items:
+                return {"sin_datos": True,
+                        "mensaje": _mensaje_sin_proyectos(numero=numero)}
+            return _format_proyectos(items[:limit], total_disponible=len(items))
 
         # Con dias: traer bastante más de lo pedido, porque el filtro por
         # fecha descarta del lado del cliente. El techo era 100, el mismo
@@ -648,22 +787,7 @@ async def fetch_proyectos(autor=None, comision=None, numero=None, materia=None,
         # lado del cliente igual que materia. Mandarlo como filtro devolvía los
         # proyectos más recientes disfrazados de resultado de la búsqueda.
         filtro_local = None
-        if numero:
-            objetivo = _num_proyecto(numero)
-            # El número solo es único dentro de su periodo: "00001" existe tanto
-            # en 2021-2026 como en 2026-2031. Si el texto trae el periodo
-            # ("00001-2026-2031-CR") se usa para desambiguar.
-            m_per = re.search(r"(20\d{2})\s*-\s*20\d{2}", str(numero))
-            per_pedido = int(m_per.group(1)) if m_per else None
-            cam_pedida = _camara_de_numero(numero)
-
-            def filtro_local(p):
-                if _num_proyecto(p.get("proyectoLey") or p.get("pleyNum")) != objetivo:
-                    return False
-                if per_pedido is not None and p.get("_perPar") != per_pedido:
-                    return False
-                return cam_pedida is None or p.get("_camara") == cam_pedida
-        elif materia and _keywords_materia(materia):
+        if materia and _keywords_materia(materia):
             # Solo llega acá con `dias` (materia sola sale arriba). Antes el
             # tema se descartaba en silencio y "salud de los últimos 15 días"
             # devolvía los 15 días enteros: el modelo presentaba un proyecto
@@ -711,8 +835,8 @@ async def fetch_proyectos(autor=None, comision=None, numero=None, materia=None,
             # fetch_size se quedaba en 2026-2031 (ya pasa de 300) y a Ruth
             # Luque le salían 2 proyectos, sin ninguno de su periodo anterior.
             items = await _spley_proyectos(
-                c, payload, min_items=10**9 if autor and not numero else fetch_size,
-                periodos=_periodos_de_numero(numero) if numero else None)
+                c, payload, min_items=10**9 if (autor or periodos) else fetch_size,
+                periodos=periodos)
             if items:
                 if filtro_local:
                     items = [p for p in items if filtro_local(p)]
@@ -789,9 +913,10 @@ def _mensaje_sin_proyectos(autor=None, comision=None, numero=None,
     if dias:
         criterios.append(f"presentados en los últimos {dias} días")
     detalle = " ".join(criterios) if criterios else "con esos criterios"
-    return (f"No se encontraron proyectos de ley {detalle}. "
-            "El periodo parlamentario 2026-2031 recién comenzó el 27/07/2026, "
-            "así que todavía hay muy pocos proyectos presentados.")
+    # Antes cerraba con "el periodo 2026-2031 recién comenzó, hay muy pocos
+    # proyectos": en noviembre ya eran cientos, y el modelo lo leía como que
+    # solo consultaba ese periodo ("no puedo buscar en 2021-2026").
+    return f"No se encontraron proyectos de ley {detalle}."
 
 
 SPLEY_PORTAL_BASE = "https://wb2server.congreso.gob.pe/spley-portal/#"
@@ -1135,9 +1260,7 @@ async def fetch_estado_proyecto(numero: str):
     num_clean = _num_proyecto(numero)
     async with _client() as c:
         try:
-            items = await _spley_proyectos(c, {"page": 0, "size": 300},
-                                           min_items=300,
-                                           periodos=_periodos_de_numero(numero))
+            items = await _proyectos_por_numero(c, numero)
             if items:
                 # Match exacto por número. Antes era `num_clean in proyectoLey`,
                 # que con números cortos matcheaba cualquier proyecto que los
@@ -1170,9 +1293,9 @@ async def fetch_estado_proyecto(numero: str):
                              f"({type(_e).__name__}). No se sabe si el proyecto '{numero}' existe."}
 
     return {"sin_datos": True,
-            "mensaje": (f"El proyecto '{numero}' no está entre los 300 más recientes de SPLEY. "
-                        "Puede ser más antiguo o el número puede estar mal: prueba con "
-                        "fetch_expediente, que consulta el expediente directo.")}
+            "mensaje": (f"El proyecto '{numero}' no aparece en SPLEY en ninguno de los "
+                        "periodos consultados (2026-2031 y 2021-2026). Revisa el número "
+                        "y su sufijo (-CD, -S, -CR...).")}
 
 
 # ── Videos YouTube: Congreso y medios públicos ─────────────────
@@ -1601,29 +1724,24 @@ def _normalizar_lista_autores(autores_crudo: str) -> str:
     return "; ".join(p for p in partes if p)
 
 
-async def fetch_expediente(numero: str):
+async def fetch_expediente(numero: str, periodo: str | None = None):
     """
     Obtiene el expediente completo de un proyecto: comisiones asignadas,
     seguimiento cronológico de actos, predictamen/dictamen y grupo parlamentario.
     """
-    num_clean = _num_proyecto(numero)
-
-    # Resolve pleyNum from list if needed
     async with _client() as c:
-        items = await _spley_proyectos(c, {"page": 0, "size": 300},
-                                       min_items=300,
-                                       periodos=_periodos_de_numero(numero))
+        try:
+            items = await _proyectos_por_numero(c, numero, periodos=_periodos_pedidos(periodo))
+        except Exception as _e:
+            logger.warning("fetch_expediente %s: %s", numero, _e)
+            return {"error": f"No se pudo consultar SPLEY para el proyecto {numero}."}
         if not items:
-            return {"error": f"No se pudo buscar el proyecto {numero}."}
-        cam_pedida = _camara_de_numero(numero)
-        exact = next(
-            (p for p in items
-             if _num_proyecto(p.get("proyectoLey") or p.get("pleyNum")) == num_clean
-             and (cam_pedida is None or p.get("_camara") == cam_pedida)),
-            None,
-        )
-        if not exact:
-            return {"error": f"Proyecto {numero} no encontrado."}
+            return {"error": (f"Proyecto {numero} no encontrado en SPLEY (periodos "
+                              "2026-2031 y 2021-2026).")}
+        exact = items[0]
+        # "791" sin periodo ni cámara puede ser de Diputados, del Senado o del
+        # Congreso 2021-2026: se toma el más reciente y se avisa de los otros.
+        homonimos = [p.get("proyectoLey") for p in items[1:] if p.get("proyectoLey")]
         pley_num = str(exact["pleyNum"])
         # El expediente vive dentro de su periodo y su cámara: con valores fijos
         # devolvía 404 para todo lo del periodo 2026-2031.
@@ -1834,6 +1952,11 @@ async def fetch_expediente(numero: str):
                                                      "_perPar": per_par,
                                                      "_camara": cod_parl}),
         "fuente":                f"SPLEY expediente — {SPLEY_API}",
+        **({"otros_proyectos_con_el_mismo_numero": homonimos,
+            "aviso_numero": ("El número no traía periodo ni cámara y existe en más de un "
+                             "lugar: este expediente es el más reciente. Menciona los otros "
+                             "por si el usuario se refería a uno de ellos.")}
+           if homonimos else {}),
     }
 
 
@@ -1858,6 +1981,38 @@ def _comisiones_desde_seguimiento(seguimiento: list) -> list:
                             "fecha_derivacion": paso.get("fecha") or "",
                             "fuente": "seguimiento del expediente"})
     return out
+
+
+# Segundos de OCR por pedido de fórmula legal. Con el resto del trabajo
+# (expediente, descarga, render) tiene que entrar en el tope de la
+# herramienta (orchestrator.TOOL_TIMEOUT_POR_TOOL).
+OCR_PLAZO_FORMULA = 30
+
+# Adjuntos que acompañan al proyecto pero no son su texto. El 801-2026-2031-CD
+# trae primero el OFICIO de la Presidencia (1 página) y después
+# "...-PROYECTO.pdf": se leía el oficio y Diana decía que el texto "no se
+# completó".
+# Un dictamen, un informe o una opinión llegan después, también como PDF del
+# expediente, y "PROYECTO DE DICTAMEN" no es el proyecto.
+_ADJUNTO_NO_ES_TEXTO = ("OFICIO", "ACTA", "URGENTE", "CARGO", "CONSTANCIA", "DECRETO",
+                        "DICTAMEN", "INFORME", "OPINION", "AUTOGRAFA")
+
+
+def _pdf_del_proyecto(adjuntos: list) -> dict | None:
+    """El PDF con el texto del proyecto: el que dice PROYECTO, si no el primero que no sea un anexo."""
+    pdfs = [a for a in adjuntos if (a.get("tipo") or "").lower() == "pdf" and a.get("url")]
+
+    def orden(a):
+        nombre = _sin_acentos(a.get("nombre") or "")
+        if any(w in nombre for w in _ADJUNTO_NO_ES_TEXTO):
+            return 3
+        if "PROYECTO" in nombre or "FORMULA" in nombre:
+            return 0
+        if re.search(r"EXP\w*\s*(DE\s*)?MOT", nombre):
+            return 2
+        return 1
+
+    return min(pdfs, key=orden) if pdfs else None   # min es estable: a igualdad, el primero
 
 
 async def fetch_formula_legal(numero_proyecto: str):
@@ -1891,8 +2046,7 @@ async def fetch_formula_legal(numero_proyecto: str):
         }
 
     # Sin secciones: buscamos el PDF del proyecto entre los adjuntos.
-    adjuntos = exp.get("todos_los_adjuntos") or []
-    pdf_adjunto = next((a for a in adjuntos if (a.get("tipo") or "").lower() == "pdf"), None)
+    pdf_adjunto = _pdf_del_proyecto(exp.get("todos_los_adjuntos") or [])
     if not pdf_adjunto or not pdf_adjunto.get("url"):
         return {
             "sin_datos": True,
@@ -1934,8 +2088,15 @@ async def fetch_formula_legal(numero_proyecto: str):
     }
     # Páginas escaneadas: antes quedaban como "sin texto" y Diana no podía
     # decir nada de la fórmula legal (pasó con el 14864/2025-CR).
+    ocr_pendiente = False
     if escaneadas and ocr.disponible():
-        texto_ocr, sin_leer = await ocr.transcribir_paginas(resp.content, escaneadas)
+        # Con plazo: un PDF escaneado de 27 páginas tardaba 85 s en OCR y la
+        # herramienta se cortaba a los 60 (Diana: "no tengo el texto oficial
+        # del 791-2026-2031-CD"). La fórmula legal está en las primeras
+        # páginas, que se leen primero; el resto sigue en segundo plano.
+        texto_ocr, sin_leer = await ocr.transcribir_paginas(
+            resp.content, escaneadas, plazo=OCR_PLAZO_FORMULA)
+        ocr_pendiente = bool(sin_leer) and ocr.leyendo(resp.content)
         if texto_ocr:
             partes.append(texto_ocr)
             resultado["fuente"] += "; páginas escaneadas leídas con OCR"
@@ -1945,7 +2106,12 @@ async def fetch_formula_legal(numero_proyecto: str):
                 "respuesta y recomienda verificar en el PDF oficial lo que sea decisivo."
             )
         escaneadas = sin_leer
-    if escaneadas:
+    if escaneadas and ocr_pendiente:
+        partes.append("[Páginas " + ", ".join(map(str, escaneadas)) + ": PDF escaneado que "
+                      "se sigue leyendo con OCR. Si lo que se busca no está arriba, que el "
+                      "usuario vuelva a preguntar en un minuto.]")
+        resultado["ocr_incompleto"] = True
+    elif escaneadas:
         partes.append("[Páginas escaneadas que no se pudieron leer: "
                       + ", ".join(map(str, escaneadas)) + ". Su contenido no está disponible.]")
 

@@ -2,6 +2,10 @@
 
 Resume solo lo que está en el campo "texto". Si vino vacío o la herramienta devolvió "sin_datos"/"error", dilo tal cual — no inventes contenido del proyecto ni lo completes con conocimiento general.
 
+Si el usuario preguntó por varios proyectos, va un bloque completo por cada uno, en el orden en que los pidió, y ninguno se queda sin respuesta: si uno falló, su bloque dice por qué (el motivo exacto de la herramienta).
+
+Si viene `ocr_incompleto`, el PDF es escaneado y parte se sigue leyendo: resume lo que sí llegó y avisa que, si falta algo, puede volver a preguntar en un minuto.
+
 ## Fórmula legal — [numero]
 
 ### Qué propone (en cristiano)

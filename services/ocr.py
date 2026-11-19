@@ -20,6 +20,7 @@ import hashlib
 import json
 import re
 import threading
+import time
 
 from config import DATA_DIR, PROVIDERS, logger
 from services import llm
@@ -192,33 +193,72 @@ async def _vuelta(imagenes: list[tuple[int, str]]) -> dict[int, str]:
             if not isinstance(r, Exception)}, lotes
 
 
-async def transcribir_paginas(data: bytes, paginas: list[int]) -> tuple[str, list[int]]:
+# PDFs (por hash) cuyo OCR sigue en segundo plano tras vencer el plazo. Se
+# guarda la tarea para que el recolector de basura no la cancele a medias.
+_en_curso: dict[str, asyncio.Task] = {}
+
+
+def leyendo(data: bytes) -> bool:
+    """True si el OCR de este PDF sigue corriendo en segundo plano."""
+    t = _en_curso.get(_cache_path(data).stem)
+    return bool(t and not t.done())
+
+
+async def transcribir_paginas(data: bytes, paginas: list[int],
+                              plazo: float | None = None) -> tuple[str, list[int]]:
     """
     Texto de las páginas pedidas (hasta MAX_PAGINAS) y las que quedaron sin leer.
     Nunca lanza: si Gemini no responde, devuelve lo que haya.
+
+    `plazo` (segundos): las páginas se leen en orden y, si se acaba el tiempo,
+    se devuelve lo leído hasta ahí y el resto sigue en segundo plano hacia la
+    caché (ver `leyendo`). Con Vision cada página tarda 1.5-7 s: las 12
+    páginas de un PDF escaneado no entraban en el tope de 60 s de la
+    herramienta, que se cortaba sin devolver nada.
     """
     pedidas = paginas[:MAX_PAGINAS]
     hechas = {n: t for n, t in _leer_cache(data).items() if n in pedidas}
     faltan = [n for n in pedidas if n not in hechas]
+    vence = time.monotonic() + plazo if plazo else None
+    vencido = False
     if faltan:
         imagenes = dict(await asyncio.to_thread(_renderizar, data, faltan))
+        # Vision lee de a una página igual (lock): pedir lote por lote no
+        # pierde velocidad y deja cortar a tiempo. Gemini sí gana en paralelo.
+        tanda = 1 if _vision_disponible() else 10**6
         for vuelta in range(2):
             pendientes = [(n, imagenes[n]) for n in faltan if n in imagenes and n not in hechas]
-            if not pendientes:
+            if not pendientes or vencido:
                 break
             if vuelta:
                 await asyncio.sleep(PAUSA_REINTENTO)
-            ok, lotes = await _vuelta(pendientes)
-            # El texto de un lote se guarda bajo su primera página; las demás
-            # del lote quedan marcadas como incluidas ahí.
-            for lote in lotes:
-                if lote[0][0] in ok:
-                    hechas[lote[0][0]] = ok[lote[0][0]]
-                    for n, _ in lote[1:]:
-                        hechas[n] = ""
-        if hechas:
-            _guardar_cache(data, {**_leer_cache(data), **hechas})
+            lotes_todos = [pendientes[i:i + PAGINAS_POR_PEDIDO]
+                           for i in range(0, len(pendientes), PAGINAS_POR_PEDIDO)]
+            for i in range(0, len(lotes_todos), tanda):
+                # La primera tanda va siempre: es donde está la fórmula legal.
+                if vence and time.monotonic() >= vence and (i or vuelta):
+                    vencido = True
+                    break
+                ok, lotes = await _vuelta([img for lote in lotes_todos[i:i + tanda]
+                                           for img in lote])
+                # El texto de un lote se guarda bajo su primera página; las demás
+                # del lote quedan marcadas como incluidas ahí.
+                for lote in lotes:
+                    if lote[0][0] in ok:
+                        hechas[lote[0][0]] = ok[lote[0][0]]
+                        for n, _ in lote[1:]:
+                            hechas[n] = ""
+                if ok:
+                    _guardar_cache(data, {**_leer_cache(data), **hechas})
+    sin_leer_pedidas = [n for n in pedidas if n not in hechas]
+    if vencido and sin_leer_pedidas:
+        clave = _cache_path(data).stem
+        for k in [k for k, t in _en_curso.items() if t.done()]:
+            del _en_curso[k]
+        if not leyendo(data):
+            logger.info("OCR: plazo vencido, %d páginas siguen en segundo plano",
+                        len(sin_leer_pedidas))
+            _en_curso[clave] = asyncio.create_task(transcribir_paginas(data, sin_leer_pedidas))
     texto = "\n\n".join(hechas[n] for n in sorted(hechas) if hechas[n])
-    sin_leer = sorted([n for n in pedidas if n not in hechas]
-                      + [n for n in paginas if n not in pedidas])
+    sin_leer = sorted(sin_leer_pedidas + [n for n in paginas if n not in pedidas])
     return texto, sin_leer

@@ -33,7 +33,9 @@ TOOLS = [
             "name": "buscar_proyectos",
             "description": (
                 "Busca proyectos de ley en SPLEY por tema (materia), autor, comisión, "
-                "número o rango de fechas (dias=N para últimos N días)."
+                "número o rango de fechas (dias=N para últimos N días). Cubre el periodo "
+                "actual (2026-2031, bicameral) Y el anterior (2021-2026, Congreso "
+                "unicameral): sin `periodo` busca en los dos."
             ),
             "parameters": {
                 "type": "object",
@@ -56,11 +58,14 @@ TOOLS = [
                     },
                     "numero": {
                         "type": "string",
-                        "description": "Número del proyecto de ley (ej: '14860/2025-CR' o solo '14860')"
+                        "description": "Número del proyecto de ley (ej: '00791-2026-2031-CD', '14860/2025-CR' o solo '14860')"
                     },
-                    "legislatura": {
+                    "periodo": {
                         "type": "string",
-                        "description": "Período legislativo (default: '2021-2026')"
+                        "description": (
+                            "Opcional. '2021-2026' (Congreso anterior, unicameral) o "
+                            "'2026-2031' (actual) si el usuario pide uno. Omitir para buscar en ambos."
+                        )
                     },
                     "dias": {
                         "type": "integer",
@@ -177,7 +182,7 @@ TOOLS = [
                     },
                     "periodo": {
                         "type": "string",
-                        "description": "Periodo parlamentario, ej. '2021' para el periodo 2021-2026. Por defecto usa el periodo vigente."
+                        "description": "Opcional. '2021-2026' o '2026-2031' si el número es ambiguo y el usuario nombró el periodo. Omitir: se busca en ambos."
                     }
                 },
                 "required": ["numero_proyecto"]
@@ -275,7 +280,8 @@ TOOLS = [
             "name": "leer_formula_legal",
             "description": (
                 "Texto real de un proyecto (fórmula legal, articulado) para resumir o analizar "
-                "el contenido — ej. qué ley modifica. fetch_expediente NO trae este texto."
+                "el contenido — ej. qué ley modifica. fetch_expediente NO trae este texto. "
+                "UNA llamada por proyecto: si el usuario pregunta por tres, tres llamadas."
             ),
             "parameters": {
                 "type": "object",
@@ -457,7 +463,8 @@ TOOL_MAP = {
     "buscar_congresista":      lambda args: fetch_congresista(**_solo(args, fetch_congresista)),
     "rastrear_proyecto":       lambda args: fetch_estado_proyecto(**_solo(args, fetch_estado_proyecto)),
     "fetch_expediente":        lambda args: fetch_expediente(
-                                   numero=args.get("numero_proyecto") or args.get("numero", "")
+                                   numero=args.get("numero_proyecto") or args.get("numero", ""),
+                                   periodo=args.get("periodo"),
                                ),
     "fetch_agenda_comisiones": lambda args: fetch_agenda_comisiones(**{k: v for k, v in args.items() if k in ("dias", "comision")}),
     "fetch_agenda_pleno":      lambda args: fetch_agenda_pleno(**_solo(args, fetch_agenda_pleno)),
