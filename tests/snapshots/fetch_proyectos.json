@@ -1,42 +1,42 @@
 {
-  "aviso": "Se muestran 3 de 17 resultados que cumplen el filtro. No afirmes que son todos: pide más con `limit` si necesitas el total real o el desglose por cámara.",
+  "aviso": "Se muestran 3 de 26 resultados que cumplen el filtro. No afirmes que son todos: pide más con `limit` si necesitas el total real o el desglose por cámara.",
   "fuente": "SPLEY — api.congreso.gob.pe",
   "items": [
     {
-      "autor": "Pilar Sulca Castillo; Jesús Pérez Alccahuaman; Svieta Valia Fernández González",
+      "autor": "Luis Eliseo Quispe Candia; Miguel Félix Huaman Cornejo; Édgar Dember Gonzales Polar",
       "autores_restantes": 8,
       "camara": "Diputados",
-      "enlace": "https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/63",
+      "enlace": "https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/888",
       "estado": "PRESENTADO",
-      "fecha_presentacion": "19/08/2026",
-      "numero": "00063-2026-2031-CD",
+      "fecha_presentacion": "19/11/2026",
+      "numero": "00888-2026-2031-CD",
       "proponente": "Cámara de Diputados",
-      "titulo": "LEY QUE DESARROLLA EL DERECHO A LA PROTESTA Y PROTECCCIÓN A LA REUNIÓN PACÍFICA"
+      "titulo": "PROPOSICIÓN LEGISLATIVA QUE MODIFICA LA LEY 30936, LEY QUE PROMUEVE Y REGULA EL USO DE LA BICICLETA COMO MEDIO DE TRANSPORTE SOSTENIBLE; PARA FOMENTAR EL DESARROLLO DE LA INFRAESTRUCTURA CICLOVIAL SEGURA Y LOS SISTEMAS DE BICICLETAS PÚBLICAS "
     },
     {
-      "autor": "Edwin Espinoza Huillca; Gloria Charito Hirache Pizarro; Lila Marianela Prado Vallejos",
-      "autores_restantes": 8,
+      "autor": "Alejandro José Manay Pillaca; Ernesto Alonzo Zunini Yerren; César Hugo Tito Rojas",
+      "autores_restantes": 5,
       "camara": "Diputados",
-      "enlace": "https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/62",
+      "enlace": "https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/887",
       "estado": "PRESENTADO",
-      "fecha_presentacion": "19/08/2026",
-      "numero": "00062-2026-2031-CD",
+      "fecha_presentacion": "19/11/2026",
+      "numero": "00887-2026-2031-CD",
       "proponente": "Cámara de Diputados",
-      "titulo": "LEY QUE AMPLÍA EL PASAJE UNIVERSITARIO URBANO E INTERURBANO A TODOS LOS DÍAS DE LA SEMANA Y PRECISA EL CÁLCULO DEL PASAJE DIFERENCIADO."
+      "titulo": "PROPOSICIÓN LEGISLATIVA QUE GARANTIZA LA ATENCIÓN GRATUITA, PREFERENTE Y PERMANENTE PARA EL RESTABLECIMIENTO INTEGRAL DE LA SALUD FÍSICA Y MENTAL DE LAS PERSONAS CIVILES AFECTADAS Y SUS FAMILIARES CON OCASIÓN DE LAS PROTESTAS SOCIALES OCURRIDAS ENTRE DICIEMBRE DE 2022 Y MARZO DE 2023."
     },
     {
-      "autor": "Freshman Buitrón Martínez; Marleny Bibiana Arminta Valencia; Indira Isabel Huilca Flores",
-      "autores_restantes": 4,
+      "autor": "Édgar Adrián Alvarón De la Cruz; Víctor Eduardo Piñán Mamani; José Ricardo Yataco Torrealva",
+      "autores_restantes": 3,
       "camara": "Diputados",
-      "enlace": "https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/61",
+      "enlace": "https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/886",
       "estado": "PRESENTADO",
-      "fecha_presentacion": "19/08/2026",
-      "numero": "00061-2026-2031-CD",
+      "fecha_presentacion": "19/11/2026",
+      "numero": "00886-2026-2031-CD",
       "proponente": "Cámara de Diputados",
-      "titulo": "LEY QUE RECUPERA LA CALIDAD DE LA EDUCACIÓN UNIVERSITARIA, MEDIANTE LA DEROGACIÓN DE LA LEY 32105."
+      "titulo": "PROPOSICIÓN LEGISLATIVA QUE INCORPORA A LOS INSTITUTOS PÚBLICOS DE INVESTIGACIÓN COMO BENEFICIARIOS DEL CANON."
     }
   ],
   "total": 3,
-  "total_disponible": 17,
+  "total_disponible": 26,
   "truncado": true
 }

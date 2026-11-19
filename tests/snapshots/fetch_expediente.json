@@ -6,9 +6,7 @@
   "documentacion_anexa": [],
   "enlace_expediente": "https://wb2server.congreso.gob.pe/spley-portal/#/congreso/expediente/2021/14864",
   "estado": "PRESENTADO",
-  "fases": [
-    "Presentado"
-  ],
+  "fases": [],
   "fecha_presentacion": "22/07/2026",
   "fuente": "SPLEY expediente — https://api.congreso.gob.pe/spley-portal-service",
   "grupo_parlamentario": "Bloque Democrático Popular",

@@ -81,8 +81,10 @@ def _reset_periodos_cache():
     """
     import scraper
     scraper._periodos_cache = None
+    scraper._catalogo_cache.clear()   # mismo motivo, catálogo de cada periodo
     yield
     scraper._periodos_cache = None
+    scraper._catalogo_cache.clear()
 
 
 @pytest.fixture(autouse=True)

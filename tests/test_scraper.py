@@ -511,3 +511,101 @@ async def test_busqueda_agrega_relacionados_marcados_y_ordenados():
     assert "coincide_solo" not in r["items"][0]
     assert r["items"][1]["coincide_solo"] == ["aéreo"]
     assert [i["numero"][:5] for i in r2["items"]] == ["00003"]
+
+
+# ── Periodo anterior, número exacto y PDF correcto (19/11/2026) ──────────────
+
+@pytest.mark.parametrize("texto,esperado", [
+    ("2021-2026", [2021]), ("2021", [2021]), ("periodo anterior", [2021]),
+    ("Congreso unicameral", [2021]), ("2026-2031", [2026]), ("actual", [2026]),
+    ("", None), (None, None),
+])
+def test_periodos_pedidos(texto, esperado):
+    import scraper
+    assert scraper._periodos_pedidos(texto) == esperado
+
+
+async def test_busqueda_por_tema_llega_al_periodo_2021_2026(monkeypatch):
+    """
+    Con min_items=300 se cortaba en 2026-2031 (ya pasa de 300) y "¿hubo
+    proyectos sobre la Ley 27037 en 2021-2026?" respondía que no se podía
+    consultar el periodo anterior.
+    """
+    import scraper
+
+    monkeypatch.setattr(scraper, "_periodos_cache", [2026, 2021])
+
+    async def catalogo(c, per, cod):
+        if per == 2026:
+            return [{"pleyNum": n, "proyectoLey": f"{n:05d}-2026-2031-C{cod}", "_perPar": 2026,
+                     "_camara": cod, "fecPresentacion": "2026-11-01", "titulo": "LEY DE SALUD"}
+                    for n in range(1, 400)]
+        return [{"pleyNum": 5123, "proyectoLey": "05123/2022-CR", "_perPar": 2021, "_camara": "C",
+                 "fecPresentacion": "2023-05-02",
+                 "titulo": "LEY QUE MODIFICA LA LEY 27037, LEY DE PROMOCIÓN DE LA INVERSIÓN EN LA AMAZONÍA"}]
+
+    monkeypatch.setattr(scraper, "_catalogo", catalogo)
+    r = await scraper.fetch_proyectos(materia="Ley 27037")
+    assert [i["numero"] for i in r["items"]] == ["05123/2022-CR"]
+    assert "2021-2026" in r["criterio"]
+    # Y con periodo pedido no se baja el otro.
+    r2 = await scraper.fetch_proyectos(materia="salud", periodo="2021-2026")
+    assert r2.get("sin_datos")
+
+
+async def test_numero_se_busca_con_el_filtro_pleynum(monkeypatch):
+    import scraper
+
+    monkeypatch.setattr(scraper, "_periodos_cache", [2026, 2021])
+    pedidos = []
+
+    class Resp:
+        def __init__(self, data):
+            self._data = data
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"data": {"proyectos": self._data}}
+
+    class Cliente:
+        async def post(self, url, json):
+            pedidos.append((json["perParId"], json["codTipoParl"], json.get("pleyNum")))
+            if (json["perParId"], json["codTipoParl"]) == (2026, "D"):
+                return Resp([{"pleyNum": 791, "proyectoLey": "00791-2026-2031-CD",
+                              "fecPresentacion": "2026-11-09"}])
+            if json["perParId"] == 2021:
+                return Resp([{"pleyNum": 791, "proyectoLey": "00791/2021-CR",
+                              "fecPresentacion": "2021-11-09"}])
+            return Resp([])
+
+    con_periodo = await scraper._proyectos_por_numero(Cliente(), "P.L. 791-2026-2031-CD")
+    assert [p["proyectoLey"] for p in con_periodo] == ["00791-2026-2031-CD"]
+    assert pedidos == [(2026, "D", 791)]
+
+    # Sin periodo: todos los periodos y cámaras, el más reciente primero.
+    sin_periodo = await scraper._proyectos_por_numero(Cliente(), "791")
+    assert [p["proyectoLey"] for p in sin_periodo] == ["00791-2026-2031-CD", "00791/2021-CR"]
+    assert sin_periodo[1]["_perPar"] == 2021
+
+
+def test_formula_legal_lee_el_pdf_del_proyecto_no_el_oficio():
+    """El 801-2026-2031-CD trae primero el oficio de la Presidencia (1 página)."""
+    import scraper
+
+    def pdf(nombre):
+        return {"nombre": nombre, "url": f"https://api.congreso.gob.pe/{nombre}", "tipo": "pdf"}
+
+    adjuntos = [pdf("PL-00801-2026-2031-CD-OFICIO-309.pdf"), pdf("PL-00801-2026-2031-CD-PROYECTO.pdf"),
+                pdf("PL-00801-2026-2031-CD-EXP MOT.pdf"), pdf("PL-00801-2026-2031-CD-ACTA.pdf")]
+    assert scraper._pdf_del_proyecto(adjuntos)["nombre"].endswith("PROYECTO.pdf")
+
+    adjuntos = [pdf("PL-00791-2026-2031-CD-ACTA.pdf"), pdf("PL-00791-2026-2031-CD.pdf"),
+                pdf("PL-00791-2026-2031-CD CARÁCTER URGENTE[R].pdf")]
+    assert scraper._pdf_del_proyecto(adjuntos)["nombre"] == "PL-00791-2026-2031-CD.pdf"
+
+    # "PROYECTO DE DICTAMEN" no es el proyecto.
+    adjuntos = [pdf("PROYECTO DE DICTAMEN PL 90.pdf"), pdf("PL 00090-2026-2031-CD.pdf")]
+    assert scraper._pdf_del_proyecto(adjuntos)["nombre"] == "PL 00090-2026-2031-CD.pdf"
+    assert scraper._pdf_del_proyecto([]) is None

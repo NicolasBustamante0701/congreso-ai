@@ -21,20 +21,14 @@ interactions:
       string: '{"code":200,"status":"success","data":[{"perParId":2026,"desPerPar":"Periodo
         Parlamentario 2026 - 2031","desPerParAbrev":"2026-2031","fecIni":"2026-07-27
         00:00:00.0","fecFin":"2031-07-26 00:00:00.0","activo":true,"periodosLegislativos":[{"perParId":2026,"perLegId":2026,"desPerLeg":"2026
-        - 2027","desPerLegAbrev":"2026","fecIni":"2026-07-27 00:00:00.0","fecFin":"2027-07-26
-        00:00:00.0","activo":true}]},{"perParId":2021,"desPerPar":"Periodo Parlamentario
-        2021 - 2026","desPerParAbrev":"2021-2026","fecIni":"2021-07-22 00:00:00.0","fecFin":"2026-07-26
-        00:00:00.0","activo":true,"periodosLegislativos":[{"perParId":2021,"perLegId":2021,"desPerLeg":"2021
-        - 2022","desPerLegAbrev":"2021","fecIni":"2021-07-27 00:00:00.0","fecFin":"2022-07-26
-        00:00:00.0","activo":true},{"perParId":2021,"perLegId":2022,"desPerLeg":"2022
-        - 2023","desPerLegAbrev":"2022","fecIni":"2022-07-27 00:00:00.0","fecFin":"2023-07-26
-        00:00:00.0","activo":true},{"perParId":2021,"perLegId":2023,"desPerLeg":"2023
-        - 2024","desPerLegAbrev":"2023","fecIni":"2023-07-27 00:00:00.0","fecFin":"2024-07-26
-        00:00:00.0","activo":true},{"perParId":2021,"perLegId":2024,"desPerLeg":"2024
-        - 2025","desPerLegAbrev":"2024","fecIni":"2024-07-27 00:00:00.0","fecFin":"2025-07-26
-        00:00:00.0","activo":true},{"perParId":2021,"perLegId":2025,"desPerLeg":"2025
-        - 2026","desPerLegAbrev":"2025","fecIni":"2025-07-27 00:00:00.0","fecFin":"2026-07-26
-        00:00:00.0","activo":true}]}],"timestamp":"2026-08-19T21:21:54.986-05:00"}'
+        - 2027","desPerLegAbrev":"2026","fecIni":"2026-07-27T00:00:00","fecFin":"2027-07-26T00:00:00","activo":true}]},{"perParId":2021,"desPerPar":"Periodo
+        Parlamentario 2021 - 2026","desPerParAbrev":"2021-2026","fecIni":"2021-07-22
+        00:00:00.0","fecFin":"2026-07-26 00:00:00.0","activo":true,"periodosLegislativos":[{"perParId":2021,"perLegId":2021,"desPerLeg":"2021
+        - 2022","desPerLegAbrev":"2021","fecIni":"2021-07-27T00:00:00","fecFin":"2022-07-26T00:00:00","activo":true},{"perParId":2021,"perLegId":2022,"desPerLeg":"2022
+        - 2023","desPerLegAbrev":"2022","fecIni":"2022-07-27T00:00:00","fecFin":"2023-07-26T00:00:00","activo":true},{"perParId":2021,"perLegId":2023,"desPerLeg":"2023
+        - 2024","desPerLegAbrev":"2023","fecIni":"2023-07-27T00:00:00","fecFin":"2024-07-26T00:00:00","activo":true},{"perParId":2021,"perLegId":2024,"desPerLeg":"2024
+        - 2025","desPerLegAbrev":"2024","fecIni":"2024-07-27T00:00:00","fecFin":"2025-07-26T00:00:00","activo":true},{"perParId":2021,"perLegId":2025,"desPerLeg":"2025
+        - 2026","desPerLegAbrev":"2025","fecIni":"2025-07-27T00:00:00","fecFin":"2026-07-26T00:00:00","activo":true}]}],"timestamp":"2026-11-19T14:47:12.952-05:00"}'
     headers:
       access-control-allow-credentials:
       - 'true'
@@ -52,14 +46,14 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '1468'
+      - '1444'
       content-security-policy:
       - frame-ancestors 'self' https://congreso.gob.pe https://*.congreso.gob.pe https://congreso.net
         https://*.congreso.net;
       content-type:
       - application/json; charset=UTF-8
       date:
-      - Thu, 20 Aug 2026 02:21:54 GMT
+      - Thu, 19 Nov 2026 19:47:12 GMT
       expires:
       - '0'
       permissions-policy:
@@ -85,16 +79,16 @@ interactions:
       x-kong-proxy-latency:
       - '0'
       x-kong-request-id:
-      - 2aa82931c15f602924ce0d69b0e02b25
+      - d7977610ec21a5278a19453397828a73
       x-kong-upstream-latency:
-      - '11'
+      - '7'
       x-xss-protection:
       - 1; mode=block
     status:
       code: 200
       message: OK
 - request:
-    body: '{"page":0,"size":3,"perParId":2026,"codTipoParl":"C"}'
+    body: '{"page":0,"size":300,"perParId":2026,"codTipoParl":"C"}'
     headers:
       accept:
       - application/json, text/html, */*
@@ -105,7 +99,7 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '53'
+      - '55'
       content-type:
       - application/json
       host:
@@ -116,9 +110,35 @@ interactions:
     uri: https://api.congreso.gob.pe/spley-portal-service/proyecto-ley/lista-con-filtro
   response:
     body:
-      string: "{\"code\":200,\"status\":\"success\",\"data\":{\"proyectos\":[{\"perParId\":2026,\"pleyNum\":1,\"proyectoLey\":\"00001-2026-2031-CR\",\"desEstado\":\"PRESENTADO\",\"fecPresentacion\":\"2026-08-14T00:00:00.000-05:00\",\"titulo\":\"CUENTA
+      string: "{\"code\":200,\"status\":\"success\",\"data\":{\"proyectos\":[{\"perParId\":2026,\"pleyNum\":6,\"proyectoLey\":\"00006-2026-2031-CR\",\"desEstado\":\"EN
+        COMISI\xD3N\",\"fecPresentacion\":\"2026-10-02T00:00:00.000-05:00\",\"titulo\":\"PROPOSICI\xD3N
+        DE LEY QUE EXONERA AL PODER JUDICIAL DE LO DISPUESTO EN LOS ART\xCDCULOS 6,
+        8 Y 9 DE LA LEY 32513, LEY DE PRESUPUESTO PARA EL A\xD1O FISCAL 2026, AS\xCD
+        COMO DE LAS DISPOSICIONES EQUIVALENTES QUE SE ESTABLEZCAN EN LAS LEYES DE
+        PRESUPUESTO DE LOS A\xD1OS SUBSIGUIENTES, HASTA CULMINAR SU IMPLEMENTACI\xD3N,
+        PARA DAR CUMPLIMIENTO DE LA LEY 32504, \u201CLEY QUE INCORPORA A LOS TRABAJADORES
+        DEL PODER JUDICIAL CONTRATADOS A PLAZO INDETERMINADO BAJO EL R\xC9GIMEN LABORAL
+        DEL DECRETO LEGISLATIVO 1057, DECRETO LEGISLATIVO QUE REGULA EL R\xC9GIMEN
+        ESPECIAL DE CONTRATACI\xD3N ADMINISTRATIVA DE SERVICIOS, EN EL R\xC9GIMEN
+        LABORAL DEL DECRETO LEGISLATIVO 728, LEY DE FOMENTO DEL EMPLEO\u201D\",\"desProponente\":\"Poder
+        Judicial\",\"autores\":\"\",\"codTipoParl\":\"C\",\"codTipoParlActual\":\"C\",\"rowsTotal\":0},{\"perParId\":2026,\"pleyNum\":5,\"proyectoLey\":\"00005-2026-2031-CR\",\"desEstado\":\"Publicada
+        en el Diario Oficial El Peruano\",\"fecPresentacion\":\"2026-09-30T00:00:00.000-05:00\",\"titulo\":\"LEY
+        QUE APRUEBA CR\xC9DITOS SUPLEMENTARIOS PARA EL FINANCIAMIENTO DE ACCIONES
+        FRENTE AL FEN\xD3MENO EL NI\xD1O 2026-2027, IMPULSO DE LA INFRAESTRUCTURA,
+        EL FORTALECIMIENTO DE LA SEGURIDAD CIUDADANA, SALUD, EDUCACI\xD3N Y OTROS
+        SERVICIOS Y OBLIGACIONES ESENCIALES\",\"desProponente\":\"PODER EJECUTIVO\",\"autores\":\"\",\"codTipoParl\":\"C\",\"codTipoParlActual\":\"C\",\"rowsTotal\":0},{\"perParId\":2026,\"pleyNum\":4,\"proyectoLey\":\"00004-2026-2031-CR\",\"desEstado\":\"EN
+        DEBATE - PLENO\",\"fecPresentacion\":\"2026-08-28T00:00:00.000-05:00\",\"titulo\":\"LEY
+        DE ENDEUDAMIENTO DEL SECTOR P\xDABLICO PARA EL A\xD1O FISCAL 2027\",\"desProponente\":\"PODER
+        EJECUTIVO\",\"autores\":\"\",\"codTipoParl\":\"C\",\"codTipoParlActual\":\"C\",\"rowsTotal\":0},{\"perParId\":2026,\"pleyNum\":3,\"proyectoLey\":\"00003-2026-2031-CR\",\"desEstado\":\"EN
+        DEBATE - PLENO\",\"fecPresentacion\":\"2026-08-28T00:00:00.000-05:00\",\"titulo\":\"LEY
+        DE EQUILIBRIO FINANCIERO DEL PRESUPUESTO DEL SECTOR P\xDABLICO PARA EL A\xD1O
+        FISCAL 2027\",\"desProponente\":\"PODER EJECUTIVO\",\"autores\":\"\",\"codTipoParl\":\"C\",\"codTipoParlActual\":\"C\",\"rowsTotal\":0},{\"perParId\":2026,\"pleyNum\":2,\"proyectoLey\":\"00002-2026-2031-CR\",\"desEstado\":\"EN
+        DEBATE - PLENO\",\"fecPresentacion\":\"2026-08-28T00:00:00.000-05:00\",\"titulo\":\"LEY
+        DE PRESUPUESTO DEL SECTOR P\xDABLICO PARA EL A\xD1O FISCAL 2027\",\"desProponente\":\"PODER
+        EJECUTIVO\",\"autores\":\"\",\"codTipoParl\":\"C\",\"codTipoParlActual\":\"C\",\"rowsTotal\":0},{\"perParId\":2026,\"pleyNum\":1,\"proyectoLey\":\"00001-2026-2031-CR\",\"desEstado\":\"Publicada
+        en el Diario Oficial El Peruano\",\"fecPresentacion\":\"2026-08-14T00:00:00.000-05:00\",\"titulo\":\"CUENTA
         GENERAL DE LA REP\xDABLICA CORRESPONDIENTE AL EJERCICIO FISCAL 2025\",\"desProponente\":\"PODER
-        EJECUTIVO\",\"autores\":\"\",\"codTipoParl\":\"C\",\"codTipoParlActual\":\"C\",\"rowsTotal\":0}],\"rowsTotal\":0},\"timestamp\":\"2026-08-19T21:21:56.083-05:00\"}"
+        EJECUTIVO\",\"autores\":\"\",\"codTipoParl\":\"C\",\"codTipoParlActual\":\"C\",\"rowsTotal\":0}],\"rowsTotal\":0},\"timestamp\":\"2026-11-19T14:47:13.418-05:00\"}"
     headers:
       access-control-allow-credentials:
       - 'true'
@@ -136,14 +156,14 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '439'
+      - '2943'
       content-security-policy:
       - frame-ancestors 'self' https://congreso.gob.pe https://*.congreso.gob.pe https://congreso.net
         https://*.congreso.net;
       content-type:
       - application/json; charset=UTF-8
       date:
-      - Thu, 20 Aug 2026 02:21:56 GMT
+      - Thu, 19 Nov 2026 19:47:13 GMT
       expires:
       - '0'
       permissions-policy:
@@ -169,16 +189,16 @@ interactions:
       x-kong-proxy-latency:
       - '1'
       x-kong-request-id:
-      - a07f32169ad3a366fe6e6778d63d7172
+      - 7a10e072bdc0615c40d36a3ba7ab2864
       x-kong-upstream-latency:
-      - '31'
+      - '26'
       x-xss-protection:
       - 1; mode=block
     status:
       code: 200
       message: OK
 - request:
-    body: '{"page":0,"size":3,"perParId":2026,"codTipoParl":"D"}'
+    body: '{"page":0,"size":300,"perParId":2026,"codTipoParl":"D"}'
     headers:
       accept:
       - application/json, text/html, */*
@@ -189,7 +209,7 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '53'
+      - '55'
       content-type:
       - application/json
       host:
@@ -201,97 +221,113 @@ interactions:
   response:
     body:
       string: "{\"code\": 200, \"status\": \"success\", \"data\": {\"proyectos\":
-        [{\"perParId\": 2026, \"pleyNum\": 63, \"proyectoLey\": \"00063-2026-2031-CD\",
-        \"desEstado\": \"PRESENTADO\", \"fecPresentacion\": \"2026-08-19T00:00:00.000-05:00\",
-        \"titulo\": \"LEY QUE DESARROLLA EL DERECHO A LA PROTESTA Y PROTECCCI\xD3N
-        A LA REUNI\xD3N PAC\xCDFICA\", \"desProponente\": \"C\xE1mara de Diputados\",
-        \"autores\": \"Sulca Castillo, Pilar; P\xE9rez Alccahuaman, Jes\xFAs; Fern\xE1ndez
-        Gonz\xE1lez, Svieta Valia; Aguirre Ramos, Marlon Alberto; Pe\xF1a C\xF3rdova,
-        Olver; Paredes Navarro, Yenifer Noelia; Isla Rojas, Azucena; Poma Huamani,
-        Haydee Celinda; Avenda\xF1o Vilca, Giannina Iris; Perez Quispe, Jessica Sadith;
-        Palomino Pacheco, Amalia Emilia\", \"codTipoParl\": \"D\", \"codTipoParlActual\":
-        \"D\", \"rowsTotal\": 0}, {\"perParId\": 2026, \"pleyNum\": 62, \"proyectoLey\":
-        \"00062-2026-2031-CD\", \"desEstado\": \"PRESENTADO\", \"fecPresentacion\":
-        \"2026-08-19T00:00:00.000-05:00\", \"titulo\": \"LEY QUE AMPL\xCDA EL PASAJE
-        UNIVERSITARIO URBANO E INTERURBANO A TODOS LOS D\xCDAS DE LA SEMANA Y PRECISA
-        EL C\xC1LCULO DEL PASAJE DIFERENCIADO.\", \"desProponente\": \"C\xE1mara de
-        Diputados\", \"autores\": \"Espinoza Huillca, Edwin; Hirache Pizarro, Gloria
-        Charito; Prado Vallejos, Lila Marianela; Castrejon Fernandez, Segundo Juan;
-        Molina Soto, Nathaly Milagros; Uribe S\xE1enz, Romina Alejandra; Gonzales
-        Polar, \xC9dgar Dember; Quispe Candia, Luis Eliseo; Santana Vera, Milagros
-        Karina; Garc\xEDa Huby, Fernando Alberto; Huaman Cornejo, Miguel F\xE9lix\",
-        \"codTipoParl\": \"D\", \"codTipoParlActual\": \"D\", \"rowsTotal\": 0}, {\"perParId\":
-        2026, \"pleyNum\": 61, \"proyectoLey\": \"00061-2026-2031-CD\", \"desEstado\":
-        \"PRESENTADO\", \"fecPresentacion\": \"2026-08-19T00:00:00.000-05:00\", \"titulo\":
-        \"LEY QUE RECUPERA LA CALIDAD DE LA EDUCACI\xD3N UNIVERSITARIA, MEDIANTE LA
-        DEROGACI\xD3N DE LA LEY 32105.\", \"desProponente\": \"C\xE1mara de Diputados\",
-        \"autores\": \"Buitr\xF3n Mart\xEDnez, Freshman; Arminta Valencia, Marleny
-        Bibiana; Huilca Flores, Indira Isabel; Meneses Crispin, \xC1ngel Renato; Sonco
-        Villanueva, Helard Bladimir; Muedas Balbiese, C\xE9sar Augusto; Marcelo Salazar,
-        Jos\xE9 Miguel\", \"codTipoParl\": \"D\", \"codTipoParlActual\": \"D\", \"rowsTotal\":
-        0}, {\"perParId\": 2026, \"pleyNum\": 60, \"proyectoLey\": \"00060-2026-2031-CD\",
-        \"desEstado\": \"PRESENTADO\", \"fecPresentacion\": \"2026-08-19T00:00:00.000-05:00\",
-        \"titulo\": \"LEY QUE MODIFICA LA LEY 26864 PARA EVITAR EL INCUMPLIMIENTO
-        DE LA PROHIBICI\xD3N CONSTITUCIONAL DE REELECCI\xD3N INMEDIATA DE LOS ALCALDES.\",
-        \"desProponente\": \"C\xE1mara de Diputados\", \"autores\": \"Palomino Casavilca,
-        Catherin Norma; Cahuaza Mitivire, Oswar Elbis; P\xE9rez Mallqui, Juli\xE1n
-        Luis; Jibaja Ramos, Luis \xC1ngel; Pe\xF1a C\xF3rdova, Olver; Zunini Yerren,
-        Ernesto Alonzo\", \"codTipoParl\": \"D\", \"codTipoParlActual\": \"D\", \"rowsTotal\":
-        0}, {\"perParId\": 2026, \"pleyNum\": 59, \"proyectoLey\": \"00059-2026-2031-CD\",
-        \"desEstado\": \"PRESENTADO\", \"fecPresentacion\": \"2026-08-19T00:00:00.000-05:00\",
-        \"titulo\": \"LEY QUE MODIFICA EL ART\xCDCULO II DEL T\xCDTULO PRELIMINAR
-        DEL C\xD3DIGO PENAL MILITAR POLICIAL, DECRETO LEGISLATIVO 1094, MODIFICA EL
-        ART\xCDCULO III DEL T\xCDTULO PRELIMINAR Y EL ART\xCDCULO 26 DEL NUEVO C\xD3DIGO
-        PROCESAL PENAL, DECRETO LEGISLATIVO 957, Y DEROGA LA DISPOSICI\xD3N COMPLEMENTARIA
-        FINAL \xDANICA DE LA LEY 32735, A FIN DE PRECISAR LA COMPETENCIA DEL FUERO
-        COM\xDAN EN CASOS DE INFRACCIONES PENALES Y DELITOS COMUNES COMETIDOS POR
-        PERSONAL MILITAR Y POLICIAL\", \"desProponente\": \"C\xE1mara de Diputados\",
-        \"autores\": \"Muedas Balbiese, C\xE9sar Augusto; Marcelo Salazar, Jos\xE9
-        Miguel; Holgu\xEDn Loaiza, C\xE9sar Augusto; Buitr\xF3n Mart\xEDnez, Freshman;
-        Meneses Crispin, \xC1ngel Renato\", \"codTipoParl\": \"D\", \"codTipoParlActual\":
-        \"D\", \"rowsTotal\": 0}, {\"perParId\": 2026, \"pleyNum\": 58, \"proyectoLey\":
-        \"00058-2026-2031-CD\", \"desEstado\": \"PRESENTADO\", \"fecPresentacion\":
-        \"2026-08-19T00:00:00.000-05:00\", \"titulo\": \"LEY ALQUILA, AHORRA Y COMPRA\",
-        \"desProponente\": \"C\xE1mara de Diputados\", \"autores\": \"Rocha Gallegos,
-        Roxana Mar\xEDa; Yalta Sotelo, Carlos Alberto; Cipriani Thorne, Javier Jos\xE9
-        Mar\xEDa; Mart\xEDnez Paitan, Paola Isabel; Baella Malca, Jos\xE9 Isidro;
-        Yonz Nu\xF1ez, Mady Ver\xF3nica; De Paz Lancho, Leo Miguel; Segura Figueroa,
-        Gustavo Alexander\", \"codTipoParl\": \"D\", \"codTipoParlActual\": \"D\",
-        \"rowsTotal\": 0}, {\"perParId\": 2026, \"pleyNum\": 57, \"proyectoLey\":
-        \"00057-2026-2031-CD\", \"desEstado\": \"PRESENTADO\", \"fecPresentacion\":
-        \"2026-08-19T00:00:00.000-05:00\", \"titulo\": \"LEY QUE MODIFICA LA LEY 27613,
-        LEY DE LA PARTICIPACI\xD3N EN RENTA DE ADUANAS Y LA LEY DE TRIBUTACI\xD3N
-        MUNICIPAL.\", \"desProponente\": \"Gobiernos Locales\", \"autores\": \"\",
-        \"codTipoParl\": \"D\", \"codTipoParlActual\": \"D\", \"rowsTotal\": 0}, {\"perParId\":
-        2026, \"pleyNum\": 56, \"proyectoLey\": \"00056-2026-2031-CD\", \"desEstado\":
-        \"PRESENTADO\", \"fecPresentacion\": \"2026-08-19T00:00:00.000-05:00\", \"titulo\":
-        \"PROYECTO DE LEY QUE MODIFICA EL NUMERAL 45.2 DEL ART\xCDCULO 45 DE LA LEY
-        30220, LEY UNIVERSITARIA, PARA GARANTIZAR LA SUSTENCTACI\xD3N OPORTUNA DE
-        LA TESIS O DESARROLLAR UN TRABAJO DE SUFICIENCIA PROFESIONAL PARA ACCEDER
-        AL T\xCDTULO PROFESIONAL.\", \"desProponente\": \"C\xE1mara de Diputados\",
-        \"autores\": \"Villanueva Calder\xF3n, Juan Am\xEDlcar; Poma Huamani, Haydee
-        Celinda; Sulca Castillo, Pilar; Paredes Navarro, Yenifer Noelia; Palomino
-        Pacheco, Amalia Emilia; Jibaja Ramos, Luis \xC1ngel; Guevara Ram\xEDrez, Jessica
-        Roxana\", \"codTipoParl\": \"D\", \"codTipoParlActual\": \"D\", \"rowsTotal\":
-        0}, {\"perParId\": 2026, \"pleyNum\": 55, \"proyectoLey\": \"00055-2026-2031-CD\",
-        \"desEstado\": \"PRESENTADO\", \"fecPresentacion\": \"2026-08-19T00:00:00.000-05:00\",
-        \"titulo\": \"LEY QUE ESTABLECE UN PERIODO DE CINCO A\xD1OS PARA EL LICENCIAMIENTO
-        INSTITTUCIONAL, RENOVABLE PREVIO AL CUMPLIMIENTO DE LAS CONDICIONES B\xC1SICAS
-        DE CALIDAD\", \"desProponente\": \"C\xE1mara de Diputados\", \"autores\":
-        \"Villanueva Calder\xF3n, Juan Am\xEDlcar; Flores Valdizan, Marco Antonio;
-        Jibaja Ramos, Luis \xC1ngel; Holgu\xEDn Aguirre, James Arturo; Guevara Ram\xEDrez,
-        Jessica Roxana; Gonzales Delgado, Gabriel Robertino\", \"codTipoParl\": \"D\",
+        [{\"perParId\": 2026, \"pleyNum\": 888, \"proyectoLey\": \"00888-2026-2031-CD\",
+        \"desEstado\": \"PRESENTADO\", \"fecPresentacion\": \"2026-11-19T00:00:00.000-05:00\",
+        \"titulo\": \"PROPOSICI\xD3N LEGISLATIVA QUE MODIFICA LA LEY 30936, LEY QUE
+        PROMUEVE Y REGULA EL USO DE LA BICICLETA COMO MEDIO DE TRANSPORTE SOSTENIBLE;
+        PARA FOMENTAR EL DESARROLLO DE LA INFRAESTRUCTURA CICLOVIAL SEGURA Y LOS SISTEMAS
+        DE BICICLETAS P\xDABLICAS \", \"desProponente\": \"C\xE1mara de Diputados\",
+        \"autores\": \"Quispe Candia, Luis Eliseo; Huaman Cornejo, Miguel F\xE9lix;
+        Gonzales Polar, \xC9dgar Dember; Uribe S\xE1enz, Romina Alejandra; Hirache
+        Pizarro, Gloria Charito; Alayza Maccera, Rossana Herminia; Ben\xEDtez Barrionuevo,
+        Jessica; Garc\xEDa Huby, Fernando Alberto; Espinoza Huillca, Edwin; Llaque
+        Linares, Nora Mar\xEDa; Prado Vallejos, Lila Marianela\", \"codTipoParl\":
+        \"D\", \"codTipoParlActual\": \"D\", \"rowsTotal\": 0}, {\"perParId\": 2026,
+        \"pleyNum\": 887, \"proyectoLey\": \"00887-2026-2031-CD\", \"desEstado\":
+        \"PRESENTADO\", \"fecPresentacion\": \"2026-11-19T00:00:00.000-05:00\", \"titulo\":
+        \"PROPOSICI\xD3N LEGISLATIVA QUE GARANTIZA LA ATENCI\xD3N GRATUITA, PREFERENTE
+        Y PERMANENTE PARA EL RESTABLECIMIENTO INTEGRAL DE LA SALUD F\xCDSICA Y MENTAL
+        DE LAS PERSONAS CIVILES AFECTADAS Y SUS FAMILIARES CON OCASI\xD3N DE LAS PROTESTAS
+        SOCIALES OCURRIDAS ENTRE DICIEMBRE DE 2022 Y MARZO DE 2023.\", \"desProponente\":
+        \"C\xE1mara de Diputados\", \"autores\": \"Manay Pillaca, Alejandro Jos\xE9;
+        Zunini Yerren, Ernesto Alonzo; Tito Rojas, C\xE9sar Hugo; Poma Huamani, Haydee
+        Celinda; Guill\xE9n Valencia, H\xE9ctor; Cahuaza Mitivire, Oswar Elbis; Holgu\xEDn
+        Aguirre, James Arturo; Huilca Flores, Indira Isabel\", \"codTipoParl\": \"D\",
         \"codTipoParlActual\": \"D\", \"rowsTotal\": 0}, {\"perParId\": 2026, \"pleyNum\":
-        54, \"proyectoLey\": \"00054-2026-2031-CD\", \"desEstado\": \"PRESENTADO\",
-        \"fecPresentacion\": \"2026-08-18T00:00:00.000-05:00\", \"titulo\": \"LEY
-        QUE MODIFICA LA LEY 29906 PARA FORTALECER LA PREVENCI\xD3N, CONTROL DE LA
-        CONTAMINACI\xD3N Y RECUPERACI\xD3N AMBIENTAL DEL LAGO TITICACA Y SUS AFLUENTES.\",
-        \"desProponente\": \"C\xE1mara de Diputados\", \"autores\": \"Sonco Villanueva,
-        Helard Bladimir; Huilca Flores, Indira Isabel; Colchado Huamani, Harvey Julio;
-        Meneses Crispin, \xC1ngel Renato; Holgu\xEDn Loaiza, C\xE9sar Augusto; Buitr\xF3n
-        Mart\xEDnez, Freshman; Marcelo Salazar, Jos\xE9 Miguel; Arminta Valencia,
-        Marleny Bibiana\", \"codTipoParl\": \"D\", \"codTipoParlActual\": \"D\", \"rowsTotal\":
-        0}], \"rowsTotal\": 0}, \"timestamp\": \"2026-08-19T21:21:56.587-05:00\"}"
+        886, \"proyectoLey\": \"00886-2026-2031-CD\", \"desEstado\": \"PRESENTADO\",
+        \"fecPresentacion\": \"2026-11-19T00:00:00.000-05:00\", \"titulo\": \"PROPOSICI\xD3N
+        LEGISLATIVA QUE INCORPORA A LOS INSTITUTOS P\xDABLICOS DE INVESTIGACI\xD3N
+        COMO BENEFICIARIOS DEL CANON.\", \"desProponente\": \"C\xE1mara de Diputados\",
+        \"autores\": \"Alvar\xF3n De la Cruz, \xC9dgar Adri\xE1n; Pi\xF1\xE1n Mamani,
+        V\xEDctor Eduardo; Yataco Torrealva, Jos\xE9 Ricardo; Valqui Calder\xF3n,
+        Demetrio Flavio; Alba\xF1il Carmona, Henry Antonio; Camargo Porta, Ra\xFAl
+        Jes\xFAs\", \"codTipoParl\": \"D\", \"codTipoParlActual\": \"D\", \"rowsTotal\":
+        0}, {\"perParId\": 2026, \"pleyNum\": 885, \"proyectoLey\": \"00885-2026-2031-CD\",
+        \"desEstado\": \"PRESENTADO\", \"fecPresentacion\": \"2026-11-19T00:00:00.000-05:00\",
+        \"titulo\": \"PROPOSICI\xD3N LEGISLATIVA QUE INCORPORA EL ART\xCDCULO 6 A
+        LA LEY 28858, LEY QUE COMPLEMENTA LA LEY 16053, PARA RECONOCER EXPRESAMENTE
+        LAS COMPETENCIAS PROFESIONALES DEL INGENIERO ZOOTECNISTA.\", \"desProponente\":
+        \"C\xE1mara de Diputados\", \"autores\": \"Hirache Pizarro, Gloria Charito;
+        Alayza Maccera, Rossana Herminia; Huaman Cornejo, Miguel F\xE9lix; Uribe S\xE1enz,
+        Romina Alejandra; Ben\xEDtez Barrionuevo, Jessica; Quispe Candia, Luis Eliseo;
+        Espinoza Huillca, Edwin; Llaque Linares, Nora Mar\xEDa; Garc\xEDa Huby, Fernando
+        Alberto; Gonzales Polar, \xC9dgar Dember; Prado Vallejos, Lila Marianela\",
+        \"codTipoParl\": \"D\", \"codTipoParlActual\": \"D\", \"rowsTotal\": 0}, {\"perParId\":
+        2026, \"pleyNum\": 884, \"proyectoLey\": \"00884-2026-2031-CD\", \"desEstado\":
+        \"PRESENTADO\", \"fecPresentacion\": \"2026-11-19T00:00:00.000-05:00\", \"titulo\":
+        \"PROPOSICI\xD3N LEGISLATIVA QUE PROMUEVE LA COMPETENCIA FARMAC\xC9UTICA Y
+        LA ENTRADA OPORTUNA DE MEDICAMENTOS GEN\xC9RICOS, BIOSIMILARES E INTERCAMBIABLES.\",
+        \"desProponente\": \"C\xE1mara de Diputados\", \"autores\": \"Hirache Pizarro,
+        Gloria Charito; Alayza Maccera, Rossana Herminia; Garc\xEDa Huby, Fernando
+        Alberto; Uribe S\xE1enz, Romina Alejandra; Huaman Cornejo, Miguel F\xE9lix;
+        Fernandez de la Torre, Hilda Judit; Quispe Candia, Luis Eliseo; Espinoza Huillca,
+        Edwin; Llaque Linares, Nora Mar\xEDa; Ben\xEDtez Barrionuevo, Jessica\", \"codTipoParl\":
+        \"D\", \"codTipoParlActual\": \"D\", \"rowsTotal\": 0}, {\"perParId\": 2026,
+        \"pleyNum\": 883, \"proyectoLey\": \"00883-2026-2031-CD\", \"desEstado\":
+        \"PRESENTADO\", \"fecPresentacion\": \"2026-11-19T00:00:00.000-05:00\", \"titulo\":
+        \"PROPOSICI\xD3N LEGISLATIVA QUE RECONOCE LA CONDICI\xD3N DE ELEGIBLE Y REGULA
+        LA ASIGNACI\xD3N PROGRESIVA DE PLAZAS EN ESSALUD EN EL MARCO DE LA PROMOCI\xD3N
+        INTERNA 2025-2026\", \"desProponente\": \"C\xE1mara de Diputados\", \"autores\":
+        \"Ben\xEDtez Barrionuevo, Jessica; Huaman Cornejo, Miguel F\xE9lix; Llaque
+        Linares, Nora Mar\xEDa; Alayza Maccera, Rossana Herminia; Espinoza Huillca,
+        Edwin; Hirache Pizarro, Gloria Charito; Duarte Pati\xF1o de Pezet, Carmen
+        Georgina; Garc\xEDa Huby, Fernando Alberto; Quispe Candia, Luis Eliseo; Gonzales
+        Polar, \xC9dgar Dember\", \"codTipoParl\": \"D\", \"codTipoParlActual\": \"D\",
+        \"rowsTotal\": 0}, {\"perParId\": 2026, \"pleyNum\": 882, \"proyectoLey\":
+        \"00882-2026-2031-CD\", \"desEstado\": \"PRESENTADO\", \"fecPresentacion\":
+        \"2026-11-19T00:00:00.000-05:00\", \"titulo\": \"PROPOSICI\xD3N LEGISLATIVA
+        QUE RECONOCE EL LEGADO HIST\xD3RICO DE LA PROVINCIA DE HUANTA EN LA DEFENSA
+        DE LA EDUCACI\xD3N GRATUITA Y PROMUEVE LA PRESERVACI\xD3N DE LA MEMORIA DE
+        LOS M\xC1RTIRES DEL 22 DE JUNIO DE 1969.\", \"desProponente\": \"C\xE1mara
+        de Diputados\", \"autores\": \"Sulca Castillo, Pilar; Poma Huamani, Haydee
+        Celinda; Paredes Navarro, Yenifer Noelia; P\xE9rez Mallqui, Juli\xE1n Luis;
+        Guevara Ram\xEDrez, Jessica Roxana\", \"codTipoParl\": \"D\", \"codTipoParlActual\":
+        \"D\", \"rowsTotal\": 0}, {\"perParId\": 2026, \"pleyNum\": 881, \"proyectoLey\":
+        \"00881-2026-2031-CD\", \"desEstado\": \"PRESENTADO\", \"fecPresentacion\":
+        \"2026-11-19T00:00:00.000-05:00\", \"titulo\": \"PROPOSICI\xD3N LEGISLATIVA
+        DE PREVENCI\xD3N DE LOS RIESGOS QUE AFECTAN LA INTEGRIDAD P\xDABLICA DERIVADOS
+        DEL OFRECIMIENTO, ENTREGA Y RECEPCI\xD3N DE REGALOS, ATENCIONES Y OTRAS CORTES\xCDAS
+        EN LAS ENTIDADES DE LA ADMINISTRACI\xD3N P\xDABLICA.\", \"desProponente\":
+        \"C\xE1mara de Diputados\", \"autores\": \"Prado Vallejos, Lila Marianela;
+        Huaman Cornejo, Miguel F\xE9lix; Alayza Maccera, Rossana Herminia; Ben\xEDtez
+        Barrionuevo, Jessica; Hirache Pizarro, Gloria Charito; Espinoza Huillca, Edwin;
+        Garc\xEDa Huby, Fernando Alberto; Quispe Candia, Luis Eliseo; Fernandez de
+        la Torre, Hilda Judit; Llaque Linares, Nora Mar\xEDa; Duarte Pati\xF1o de
+        Pezet, Carmen Georgina\", \"codTipoParl\": \"D\", \"codTipoParlActual\": \"D\",
+        \"rowsTotal\": 0}, {\"perParId\": 2026, \"pleyNum\": 880, \"proyectoLey\":
+        \"00880-2026-2031-CD\", \"desEstado\": \"PRESENTADO\", \"fecPresentacion\":
+        \"2026-11-19T00:00:00.000-05:00\", \"titulo\": \"PROPOSICI\xD3N LEGISLATIVA
+        DE REFORMA CONSTITUCIONAL QUE MODIFICA EL ART\xCDCULO 28 DE LA CONSTITUCI\xD3N
+        POL\xCDTICA DEL PER\xDA, A FIN DE FORTALECER LAS NEGOCIACIONES COLECTIVAS.\",
+        \"desProponente\": \"C\xE1mara de Diputados\", \"autores\": \"Garc\xEDa Huby,
+        Fernando Alberto; Alayza Maccera, Rossana Herminia; Huaman Cornejo, Miguel
+        F\xE9lix; Duarte Pati\xF1o de Pezet, Carmen Georgina; Espinoza Huillca, Edwin;
+        Ben\xEDtez Barrionuevo, Jessica; Quispe Candia, Luis Eliseo; Hirache Pizarro,
+        Gloria Charito; Uribe S\xE1enz, Romina Alejandra; Llaque Linares, Nora Mar\xEDa\",
+        \"codTipoParl\": \"D\", \"codTipoParlActual\": \"D\", \"rowsTotal\": 0}, {\"perParId\":
+        2026, \"pleyNum\": 879, \"proyectoLey\": \"00879-2026-2031-CD\", \"desEstado\":
+        \"PRESENTADO\", \"fecPresentacion\": \"2026-11-19T00:00:00.000-05:00\", \"titulo\":
+        \"PROPOSICI\xD3N LEGISLATIVA QUE MODIFICA LA LEY 26859, LEY ORG\xC1NICA DE
+        ELECCIONES, PARA GARANTIZAR LA AUTENTICIDAD DE LA PROPAGANDA ELECTORAL FRENTE
+        A LAS REDES COORDINADAS INAUT\xC9NTICAS, ESTABLECIENDO EL CESE DE SU DIFUSI\xD3N,
+        LA EXCLUSI\xD3N DEL CANDIDATO RESPONSABLE Y LA SANCI\xD3N A LA ORGANIZACI\xD3N
+        POL\xCDTICA\", \"desProponente\": \"C\xE1mara de Diputados\", \"autores\":
+        \"Hirache Pizarro, Gloria Charito; Huaman Cornejo, Miguel F\xE9lix; Alayza
+        Maccera, Rossana Herminia; Ben\xEDtez Barrionuevo, Jessica; Quispe Candia,
+        Luis Eliseo; Espinoza Huillca, Edwin; Llaque Linares, Nora Mar\xEDa; Fernandez
+        de la Torre, Hilda Judit; Garc\xEDa Huby, Fernando Alberto\", \"codTipoParl\":
+        \"D\", \"codTipoParlActual\": \"D\", \"rowsTotal\": 0}], \"rowsTotal\": 0},
+        \"timestamp\": \"2026-11-19T14:47:13.676-05:00\"}"
     headers:
       access-control-allow-credentials:
       - 'true'
@@ -309,14 +345,14 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '42682'
+      - '582083'
       content-security-policy:
       - frame-ancestors 'self' https://congreso.gob.pe https://*.congreso.gob.pe https://congreso.net
         https://*.congreso.net;
       content-type:
       - application/json; charset=UTF-8
       date:
-      - Thu, 20 Aug 2026 02:21:56 GMT
+      - Thu, 19 Nov 2026 19:47:13 GMT
       expires:
       - '0'
       permissions-policy:
@@ -342,16 +378,16 @@ interactions:
       x-kong-proxy-latency:
       - '0'
       x-kong-request-id:
-      - 33fb783c5838876b4df86659c0b3140c
+      - dae1f1035475741b8ab0766b09824a63
       x-kong-upstream-latency:
-      - '27'
+      - '38'
       x-xss-protection:
       - 1; mode=block
     status:
       code: 200
       message: OK
 - request:
-    body: '{"page":0,"size":3,"perParId":2026,"codTipoParl":"S"}'
+    body: '{"page":0,"size":300,"perParId":2026,"codTipoParl":"S"}'
     headers:
       accept:
       - application/json, text/html, */*
@@ -362,7 +398,7 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '53'
+      - '55'
       content-type:
       - application/json
       host:
@@ -373,44 +409,83 @@ interactions:
     uri: https://api.congreso.gob.pe/spley-portal-service/proyecto-ley/lista-con-filtro
   response:
     body:
-      string: "{\"code\":200,\"status\":\"success\",\"data\":{\"proyectos\":[{\"perParId\":2026,\"pleyNum\":6,\"proyectoLey\":\"00006-2026-2031-S\",\"desEstado\":\"PRESENTADO\",\"fecPresentacion\":\"2026-08-19T00:00:00.000-05:00\",\"titulo\":\"PROPOSICI\xD3N
-        DE RESOLUCI\xD3N LEGISLATIVA QUE MODIFICA EL REGLAMENTO DEL SENADO A FIN DE
-        GARANTIZAR EN LA LABOR LEGISLATIVA EL DERECHO A LA CONSULTA PREVIA DE LOS
-        PUEBLOS IND\xCDGENAS\",\"desProponente\":\"Senado de la Rep\xFAblica\",\"autores\":\"Chipana
-        Chipana, Jose Moises; Andr\xE9s Luj\xE1n, Seraf\xEDn\",\"codTipoParl\":\"S\",\"codTipoParlActual\":\"S\",\"rowsTotal\":0},{\"perParId\":2026,\"pleyNum\":5,\"proyectoLey\":\"00005-2026-2031-S\",\"desEstado\":\"PRESENTADO\",\"fecPresentacion\":\"2026-08-19T00:00:00.000-05:00\",\"titulo\":\"PROPOSICI\xD3N
-        DE RESOLUCI\xD3N LEGISLATIVA QUE GARANTIZA LA VIGENCIA DE LA COMISI\xD3N DE
-        PUEBLOS ANDINOS, AMAZ\xD3NICOS Y AFROPERUANOS, AMBIENTE Y ECOLOG\xCDA \",\"desProponente\":\"Senado
-        de la Rep\xFAblica\",\"autores\":\"Chipana Chipana, Jose Moises; Andr\xE9s
-        Luj\xE1n, Seraf\xEDn\",\"codTipoParl\":\"S\",\"codTipoParlActual\":\"S\",\"rowsTotal\":0},{\"perParId\":2026,\"pleyNum\":4,\"proyectoLey\":\"00004-2026-2031-S\",\"desEstado\":\"PRESENTADO\",\"fecPresentacion\":\"2026-08-14T00:00:00.000-05:00\",\"titulo\":\"PROPOSICI\xD3N
-        DE RESOLUCI\xD3N LEGISLATIVA DEL SENADO QUE MODIFICA LOS ART\xCDCULOS 39,
-        48, 86 Y 154 DEL REGLAMENTO DEL SENADO, A FIN DE FORTALECER LA LABOR PARLAMENTARIA\",\"desProponente\":\"Senado
-        de la Rep\xFAblica\",\"autores\":\"Quito Sarmiento, Bernardo Jaime; Castillo
-        Terrones, Jos\xE9 Mercedes; Osorio Palp\xE1n, Percy Herbert; Morales Ram\xEDrez,
-        Edyson Humberto; Cutipa Ccama, V\xEDctor Ra\xFAl; Verano Saravia, Wilfredo;
-        Marav\xED Olarte, Iber Antenor; Chipana Chipana, Jose Moises; Ramos Huillcas,
-        Andr\xE9s Avelino\",\"codTipoParl\":\"S\",\"codTipoParlActual\":\"S\",\"rowsTotal\":0},{\"perParId\":2026,\"pleyNum\":3,\"proyectoLey\":\"00003-2026-2031-S\",\"desEstado\":\"EN
-        COMISI\xD3N\",\"fecPresentacion\":\"2026-08-13T00:00:00.000-05:00\",\"titulo\":\"PROPOSICI\xD3N
-        DE RESOLUCI\xD3N LEGISLATIVA QUE MODIFICA LA RESOLUCI\xD3N LEGISLATIVA DEL
-        CONGRESO 006-2025-2026-CR, QUE APRUEBA EL REGLAMENTO DEL SENADO, A FIN DE
-        RESTABLECER Y GARANTIZAR LA EXISTENCIA DE LA COMISI\xD3N DE PUEBLOS ANDINOS,
-        AMAZ\xD3NICOS Y AFROPERUANOS, AMBIENTE Y ECOLOG\xCDA\",\"desProponente\":\"Senado
-        de la Rep\xFAblica\",\"autores\":\"Robles Araujo, Silvana Emperatriz; Castillo
-        Terrones, Jos\xE9 Mercedes; Cutipa Ccama, V\xEDctor Ra\xFAl; Armacanqui Morales,
-        Sa\xFAl Andr\xE9s; Quito Sarmiento, Bernardo Jaime; Osorio Palp\xE1n, Percy
-        Herbert; Morales Ram\xEDrez, Edyson Humberto; Andr\xE9s Luj\xE1n, Seraf\xEDn\",\"codTipoParl\":\"S\",\"codTipoParlActual\":\"S\",\"rowsTotal\":0},{\"perParId\":2026,\"pleyNum\":2,\"proyectoLey\":\"00002-2026-2031-S\",\"desEstado\":\"EN
-        COMISI\xD3N\",\"fecPresentacion\":\"2026-08-12T00:00:00.000-05:00\",\"titulo\":\"PROPOSICI\xD3N
-        DE RESOLUCI\xD3N LEGISLATIVA QUE MODIFICA EL REGLAMENTO DEL SENADO PARA EL
-        FORTALECIMIENTO DEL SISTEMA DEMOCR\xC1TICO Y REPRESENTATIVO \",\"desProponente\":\"Senado
-        de la Rep\xFAblica\",\"autores\":\"Luque Ibarra, Ruth; L\xF3pez Chau Nava,
-        Pablo Alfonso; V\xE1squez Chuquil\xEDn, Mirtha Esther; Delgado Zegarra, Jaime
-        Ricardo\",\"codTipoParl\":\"S\",\"codTipoParlActual\":\"S\",\"rowsTotal\":0},{\"perParId\":2026,\"pleyNum\":1,\"proyectoLey\":\"00001-2026-2031-S\",\"desEstado\":\"EN
-        COMISI\xD3N\",\"fecPresentacion\":\"2026-08-11T00:00:00.000-05:00\",\"titulo\":\"PROPOSICI\xD3N
-        DE RESOLUCI\xD3N LEGISLATIVA QUE MODIFICA EL ART\xCDCULO 48 DEL REGLAMENTO
-        DEL SENADO PARA CREAR LA COMISI\xD3N ORDINARIA LEGISLATIVA DE PUEBLOS IND\xCDGENAS
-        U ORIGINARIOS, COMUNIDADES CAMPESINAS Y NATIVAS, PUEBLO AFROPERUANO Y POBLACIONES
-        EN SITUACI\xD3N DE VULNERABILIDAD DEL SENADO DE LA REP\xDABLICA\",\"desProponente\":\"Senado
-        de la Rep\xFAblica\",\"autores\":\"V\xE1squez Chuquil\xEDn, Mirtha Esther;
-        Delgado Zegarra, Jaime Ricardo\",\"codTipoParl\":\"S\",\"codTipoParlActual\":\"S\",\"rowsTotal\":0}],\"rowsTotal\":0},\"timestamp\":\"2026-08-19T21:21:57.294-05:00\"}"
+      string: "{\"code\": 200, \"status\": \"success\", \"data\": {\"proyectos\":
+        [{\"perParId\": 2026, \"pleyNum\": 30, \"proyectoLey\": \"00030-2026-2031-S\",
+        \"desEstado\": \"EN COMISI\xD3N\", \"fecPresentacion\": \"2026-11-18T00:00:00.000-05:00\",
+        \"titulo\": \"PROYECTO DE RESOLUCI\xD3N LEGISLATIVA QUE MODIFICA LOS ART\xCDCULOS
+        34, 41 Y 89 DEL REGLAMENTO DEL SENADO; MODIFICANDO EL N\xDAMERO DE VOCEROS
+        SUPLENTES, EL N\xDAMERO DE COMISIONES A LAS CUALES PUEDE PERTENECER UN SENADOR
+        Y PERMITIENDO LA PARTICIPACI\xD3N DE TODOS LOS SENADORES EN INVITACIONES A
+        MINISTROS AL PLENO DEL SENADO\", \"desProponente\": \"Senado de la Rep\xFAblica\",
+        \"autores\": \"Alcorta Suero, Mar\xEDa Lourdes P\xEDa Luisa; Ampuero Meza,
+        Katherine Milagros; Calisto Giampietri, Francisco Jos\xE9; Mancha Pineda,
+        Estanislao Edgar; Vel\xE1squez Garc\xEDa, Miguel \xC1ngel; Mu\xF1ante Barrios,
+        Alejandro; V\xE1squez Villanueva, Absal\xF3n\", \"codTipoParl\": \"S\", \"codTipoParlActual\":
+        \"S\", \"rowsTotal\": 0}, {\"perParId\": 2026, \"pleyNum\": 29, \"proyectoLey\":
+        \"00029-2026-2031-S\", \"desEstado\": \"EN COMISI\xD3N\", \"fecPresentacion\":
+        \"2026-11-18T00:00:00.000-05:00\", \"titulo\": \"PROYECTO DE RESOLUCI\xD3N
+        LEGISLATIVA QUE GARANTIZA EL DERECHO CONSTITUCIONAL DEL VOTO DEL SUPLENTE
+        EN LAS COMISIONES DEL SENADO DE LA REP\xDABLICA\", \"desProponente\": \"Senado
+        de la Rep\xFAblica\", \"autores\": \"Rodrich Ackerman, Jacques Salom\xF3n\",
+        \"codTipoParl\": \"S\", \"codTipoParlActual\": \"S\", \"rowsTotal\": 0}, {\"perParId\":
+        2026, \"pleyNum\": 28, \"proyectoLey\": \"00028-2026-2031-S\", \"desEstado\":
+        \"EN COMISI\xD3N\", \"fecPresentacion\": \"2026-11-18T00:00:00.000-05:00\",
+        \"titulo\": \"PROPUESTA LEGISLATIVA REMITIDA POR LA C\xC1MARA DE DIPUTADOS
+        - PROYECTO DE LEY QUE MODIFICA LA LEY DEL IMPUESTO A LA RENTA\", \"desProponente\":
+        \"C\xE1mara de Diputados\", \"autores\": \"\", \"codTipoParl\": \"S\", \"codTipoParlActual\":
+        \"S\", \"rowsTotal\": 0}, {\"perParId\": 2026, \"pleyNum\": 27, \"proyectoLey\":
+        \"00027-2026-2031-S\", \"desEstado\": \"EN COMISI\xD3N\", \"fecPresentacion\":
+        \"2026-11-17T00:00:00.000-05:00\", \"titulo\": \"PROYECTO DE RESOLUCI\xD3N
+        LEGISLATIVA DEL SENADO QUE MODIFICA EL ART\xCDCULO 41 DEL REGLAMENTO DEL SENADO
+        A FIN DE OPTIMIZAR LA PARTICIPACI\xD3N DE LOS SENADORES EN LAS COMISIONES
+        ESPECIALES\", \"desProponente\": \"Senado de la Rep\xFAblica\", \"autores\":
+        \"Ju\xE1rez Gallegos, Carmen Patricia\", \"codTipoParl\": \"S\", \"codTipoParlActual\":
+        \"S\", \"rowsTotal\": 0}, {\"perParId\": 2026, \"pleyNum\": 26, \"proyectoLey\":
+        \"00026-2026-2031-S\", \"desEstado\": \"EN COMISI\xD3N\", \"fecPresentacion\":
+        \"2026-11-17T00:00:00.000-05:00\", \"titulo\": \"PROPUESTA LEGISLATIVA REMITIDA
+        POR LA C\xC1MARA DE DIPUTADOS \u2013 PROYECTO DE LEY QUE OTORGA TEMPORALMENTE
+        EL REINTEGRO TRIBUTARIO DEL IMPUESTO GENERAL A LAS VENTAS A LAS EDITORIALES
+        DE LIBROS\", \"desProponente\": \"C\xE1mara de Diputados\", \"autores\": \"\",
+        \"codTipoParl\": \"S\", \"codTipoParlActual\": \"S\", \"rowsTotal\": 0}, {\"perParId\":
+        2026, \"pleyNum\": 25, \"proyectoLey\": \"00025-2026-2031-S\", \"desEstado\":
+        \"EN COMISI\xD3N\", \"fecPresentacion\": \"2026-11-17T00:00:00.000-05:00\",
+        \"titulo\": \"PROPUESTA LEGISLATIVA REMITIDA POR LA C\xC1MARA DE DIPUTADOS
+        \u2013  PROYECTO DE LEY QUE MODIFICA LA LEY 30498, LEY QUE PROMUEVE LA DONACI\xD3N
+        DE ALIMENTOS Y FACILITA EL TRANSPORTE DE DONACIONES EN SITUACIONES DE DESASTRES
+        NATURALES\", \"desProponente\": \"C\xE1mara de Diputados\", \"autores\": \"\",
+        \"codTipoParl\": \"S\", \"codTipoParlActual\": \"S\", \"rowsTotal\": 0}, {\"perParId\":
+        2026, \"pleyNum\": 24, \"proyectoLey\": \"00024-2026-2031-S\", \"desEstado\":
+        \"EN COMISI\xD3N\", \"fecPresentacion\": \"2026-11-17T00:00:00.000-05:00\",
+        \"titulo\": \"PROPUESTA LEGISLATIVA REMITIDA POR LA C\xC1MARA DE DIPUTADOS
+        \u2013 PROYECTO DE LEY QUE MODIFICA EL DECRETO LEGISLATIVO 1373, DECRETO LEGISLATIVO
+        SOBRE EXTINCI\xD3N DE DOMINIO, PARA RESTABLECER LA AUTONOM\xCDA DEL PROCESO
+        Y FORTALECER SUS GARANT\xCDAS\", \"desProponente\": \"C\xE1mara de Diputados\",
+        \"autores\": \"\", \"codTipoParl\": \"S\", \"codTipoParlActual\": \"S\", \"rowsTotal\":
+        0}, {\"perParId\": 2026, \"pleyNum\": 23, \"proyectoLey\": \"00023-2026-2031-S\",
+        \"desEstado\": \"EN COMISI\xD3N\", \"fecPresentacion\": \"2026-11-17T00:00:00.000-05:00\",
+        \"titulo\": \"PROPUESTA LEGISLATIVA REMITIDA POR LA C\xC1MARA DE DIPUTADOS
+        \u2013 PROYECTO DE LEY QUE MODIFICA EL C\xD3DIGO PENAL, DECRETO LEGISLATIVO
+        635, Y EL NUEVO C\xD3DIGO PROCESAL PENAL, DECRETO LEGISLATIVO 957, Y DEROGA
+        LA LEY 32104, LEY QUE PRECISA LA APLICACI\xD3N DEL P\xC1RRAFO SEGUNDO DEL
+        ART\xCDCULO 84 DEL C\xD3DIGO PENAL, MODIFICADO POR LA LEY 31751, LEY QUE MODIFICA
+        EL C\xD3DIGO PENAL Y EL NUEVO C\xD3DIGO PROCESAL PENAL PARA MODIFICAR LA SUSPENSI\xD3N
+        DEL PLAZO DE PRESCRIPCI\xD3N, A FIN DE ESTABLECER UN L\xCDMITE PROPORCIONAL
+        A LA SUSPENSI\xD3N DEL PLAZO DE PRESCRIPCI\xD3N DE LA ACCI\xD3N PENAL\", \"desProponente\":
+        \"C\xE1mara de Diputados\", \"autores\": \"\", \"codTipoParl\": \"S\", \"codTipoParlActual\":
+        \"S\", \"rowsTotal\": 0}, {\"perParId\": 2026, \"pleyNum\": 22, \"proyectoLey\":
+        \"00022-2026-2031-S\", \"desEstado\": \"Publicada en el Diario Oficial El
+        Peruano\", \"fecPresentacion\": \"2026-11-09T00:00:00.000-05:00\", \"titulo\":
+        \"PROYECTO DE RESOLUCI\xD3N LEGISLATIVA QUE AUTORIZA A LA SE\xD1ORA PRESIDENTA
+        DE LA REP\xDABLICA PARA SALIR DEL TERRITORIO NACIONAL DEL 15 AL 21 DE NOVIEMBRE
+        DE 2026\", \"desProponente\": \"PODER EJECUTIVO\", \"autores\": \"\", \"codTipoParl\":
+        \"S\", \"codTipoParlActual\": \"S\", \"rowsTotal\": 0}, {\"perParId\": 2026,
+        \"pleyNum\": 21, \"proyectoLey\": \"00021-2026-2031-S\", \"desEstado\": \"EN
+        COMISI\xD3N\", \"fecPresentacion\": \"2026-11-03T00:00:00.000-05:00\", \"titulo\":
+        \"PROPUESTA LEGISLATIVA REMITIDA POR LA C\xC1MARA DE DIPUTADOS - LEY QUE MODIFICA
+        LA LEY 27669, LEY DEL TRABAJO DE LA ENFERMERA(O), A FIN DE FORTALECER EL MARCO
+        DE ACCI\xD3N DE LA PROFESI\xD3N DE ENFERMER\xCDA\", \"desProponente\": \"C\xE1mara
+        de Diputados\", \"autores\": \"\", \"codTipoParl\": \"S\", \"codTipoParlActual\":
+        \"S\", \"rowsTotal\": 0}], \"rowsTotal\": 0}, \"timestamp\": \"2026-11-19T14:47:16.469-05:00\"}"
     headers:
       access-control-allow-credentials:
       - 'true'
@@ -428,14 +503,14 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '3744'
+      - '16376'
       content-security-policy:
       - frame-ancestors 'self' https://congreso.gob.pe https://*.congreso.gob.pe https://congreso.net
         https://*.congreso.net;
       content-type:
       - application/json; charset=UTF-8
       date:
-      - Thu, 20 Aug 2026 02:21:57 GMT
+      - Thu, 19 Nov 2026 19:47:16 GMT
       expires:
       - '0'
       permissions-policy:
@@ -459,11 +534,11 @@ interactions:
       x-frame-options:
       - DENY
       x-kong-proxy-latency:
-      - '1'
+      - '0'
       x-kong-request-id:
-      - 0227e3723f375114418aaf28674cdb0e
+      - 43d30b5d0c26ab408623217164de2811
       x-kong-upstream-latency:
-      - '38'
+      - '7'
       x-xss-protection:
       - 1; mode=block
     status:

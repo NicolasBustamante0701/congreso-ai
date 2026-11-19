@@ -44,6 +44,9 @@ MAX_TOOL_RESULT_CHARS = 7000
 # de timeout, pero algunas herramientas encadenan varios (el expediente pide 5
 # pestañas): sin tope total, una herramienta podía colgar el chat minutos.
 TOOL_TIMEOUT_SECONDS = 60
+# La fórmula legal de un PDF escaneado pasa por OCR: expediente + descarga +
+# hasta scraper.OCR_PLAZO_FORMULA de lectura. Con 60 s se cortaba entera.
+TOOL_TIMEOUT_POR_TOOL = {"leer_formula_legal": 90}
 
 # Herramientas que corren a la vez en Fase 2. El resumen semanal pide 5: con
 # 4 en paralelo ninguna fuente del Congreso recibe una ráfaga de pedidos.
@@ -78,6 +81,9 @@ MAX_TOOL_RESULT_CHARS_POR_TOOL = {
     "fetch_miembros_comision": 20000,
     # Hasta 6 artículos de ~1800 caracteres.
     "consultar_normas": 14000,
+    # Con 7000 un PDF con carátula, oficio o sellos OCR llegaba cortado antes
+    # de terminar el articulado.
+    "leer_formula_legal": 14000,
 }
 
 # Si aun así no entra, esto se descarta antes de cortar filas: repite los
@@ -1530,18 +1536,19 @@ class ChatOrchestrator:
         last_exc = None
         result = None
         ok = False
+        tope = TOOL_TIMEOUT_POR_TOOL.get(name, TOOL_TIMEOUT_SECONDS)
         for intento in range(2):
             inicio = time.monotonic()
             try:
                 with timed("herramienta", nombre=name, args=args, intento=intento + 1):
-                    result = await asyncio.wait_for(TOOL_MAP[name](args), TOOL_TIMEOUT_SECONDS)
+                    result = await asyncio.wait_for(TOOL_MAP[name](args), tope)
                 ok = True
                 break
             except Exception as e:
                 last_exc = e
                 # Si ya consumió el tope entero no se reintenta: duplicaba la
                 # espera (2 × 60s) por una fuente que claramente no responde.
-                agoto_el_tope = time.monotonic() - inicio >= TOOL_TIMEOUT_SECONDS * 0.95
+                agoto_el_tope = time.monotonic() - inicio >= tope * 0.95
                 if intento == 0 and not agoto_el_tope:
                     logger.warning("Herramienta %s falló (intento 1/2), reintentando: %s", name, e)
                     await asyncio.sleep(1.5)
@@ -1562,7 +1569,9 @@ class ChatOrchestrator:
         if isinstance(result, dict) and "error" in result:
             return {"sin_datos": True,
                     "mensaje": result.get("error", "No hay información disponible.")}
-        if not (isinstance(result, dict) and result.get("sin_datos")):
+        # Un OCR a medias no se guarda: el resto se sigue leyendo y la próxima
+        # pregunta tiene que verlo, no la versión incompleta por 30 minutos.
+        if not (isinstance(result, dict) and (result.get("sin_datos") or result.get("ocr_incompleto"))):
             result = tool_cache.put(name, args, result)
         return result
 
