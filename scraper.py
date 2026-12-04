@@ -1175,15 +1175,87 @@ async def fetch_estado_proyecto(numero: str):
                         "fetch_expediente, que consulta el expediente directo.")}
 
 
-# ── Videos YouTube del Congreso ────────────────────────────────
+# ── Videos YouTube: Congreso y medios públicos ─────────────────
 
-YT_CHANNEL = "https://www.youtube.com/@congresodelarepublicaperu/streams"
+# Canales que se pueden elegir en la pantalla Live. Se lista la pestaña de
+# transmisiones (/streams): son los programas en vivo y conferencias, que es
+# lo que se transcribe. Para cualquier otro video se pega el link (ver
+# resolver_video). Handles verificados con yt-dlp el 03/12/2026.
+CANALES_YT = {
+    "congreso":        {"nombre": "Congreso",
+                        "url": "https://www.youtube.com/@congresodelarepublicaperu/streams"},
+    "andina":          {"nombre": "Andina Noticias",
+                        "url": "https://www.youtube.com/@agencia.andina/streams"},
+    "tvperu_noticias": {"nombre": "TV Perú Noticias",
+                        "url": "https://www.youtube.com/@TVPeruNoticias/streams"},
+    "tvperu":          {"nombre": "TV Perú",
+                        "url": "https://www.youtube.com/@tvperu/streams"},
+}
+CANAL_DEFAULT = "congreso"
+YT_CHANNEL = CANALES_YT[CANAL_DEFAULT]["url"]
 
-async def fetch_videos_youtube(limit=20):
-    """Lista los videos más recientes del canal oficial del Congreso."""
+# Sin esto YouTube devuelve los títulos traducidos al idioma que deduce de la
+# IP o la cuenta (visto: los de Andina llegaban en inglés).
+_YT_LANG = {"extractor_args": {"youtube": {"lang": ["es"]}}}
+
+_YT_ID_RE = re.compile(
+    r"(?:v=|youtu\.be/|/live/|/shorts/|/embed/|/v/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])")
+
+
+def extraer_video_id(texto: str) -> str:
+    """
+    ID de 11 caracteres de un link de YouTube en cualquiera de sus formas
+    (watch?v=, youtu.be/, /live/, /shorts/, /embed/), o el ID pelado.
+    "" si no se reconoce.
+    """
+    texto = (texto or "").strip()
+    if re.fullmatch(r"[A-Za-z0-9_-]{11}", texto):
+        return texto
+    m = _YT_ID_RE.search(texto)
+    return m.group(1) if m else ""
+
+
+async def resolver_video(texto: str) -> dict:
+    """Título, canal y si está en vivo de un video suelto (link pegado)."""
     import asyncio
 
     import yt_dlp
+
+    vid_id = extraer_video_id(texto)
+    if not vid_id:
+        return {"ok": False, "error": "No reconozco ese link. Pega un link de YouTube "
+                                      "(youtube.com/watch?v=…, youtube.com/live/… o youtu.be/…)."}
+
+    def _extract():
+        opts = {"quiet": True, "no_warnings": True, **_YT_LANG, **_ydl_cookie_opts()}
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            # process=False: solo los metadatos, sin elegir formato (~1 s).
+            return ydl.extract_info(f"https://www.youtube.com/watch?v={vid_id}",
+                                    download=False, process=False)
+
+    try:
+        info = await asyncio.get_event_loop().run_in_executor(None, _extract)
+    except Exception as e:
+        return {"ok": False, "error": f"No se pudo abrir ese video de YouTube: {str(e)[:200]}"}
+    live_status = info.get("live_status") or "not_live"
+    return {
+        "ok":       True,
+        "id":       vid_id,
+        "titulo":   info.get("title") or vid_id,
+        "canal":    info.get("channel") or info.get("uploader") or "",
+        "en_vivo":  live_status == "is_live",
+        "programado": live_status == "is_upcoming",
+    }
+
+
+async def fetch_videos_youtube(limit=20, canal=CANAL_DEFAULT):
+    """Lista las transmisiones más recientes de uno de los CANALES_YT."""
+    import asyncio
+
+    import yt_dlp
+
+    if canal not in CANALES_YT:
+        return {"ok": False, "error": f"Canal desconocido: {canal}"}
 
     def _extract():
         opts = {
@@ -1191,10 +1263,11 @@ async def fetch_videos_youtube(limit=20):
             "no_warnings":  True,
             "extract_flat": True,
             "playlist_items": f"1-{limit}",
+            **_YT_LANG,
             **_ydl_cookie_opts(),
         }
         with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(YT_CHANNEL, download=False)
+            info = ydl.extract_info(CANALES_YT[canal]["url"], download=False)
             entries = info.get("entries") or []
             videos = []
             for e in entries:
