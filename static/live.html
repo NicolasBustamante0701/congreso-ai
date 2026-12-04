@@ -14,7 +14,7 @@
     } catch (e) { /* sin localStorage: sigue al sistema */ }
   </script>
   <link rel="stylesheet" href="/static/tokens.css?v=1">
-  <link rel="stylesheet" href="/static/live.css?v=4">
+  <link rel="stylesheet" href="/static/live.css?v=5">
 </head>
 <body>
 
@@ -28,10 +28,17 @@
           <circle cx="10" cy="10" r="8"/>
           <path d="M8 7l6 3-6 3V7z" stroke-linejoin="round"/>
         </svg>
-        <!-- Canal cuyas transmisiones se listan abajo (ver /sesiones/canales) -->
-        <select id="lv-canal" class="lv-canal-select" aria-label="Canal de YouTube">
-          <option value="congreso">Congreso</option>
-        </select>
+        <!-- Canal cuyas transmisiones se listan abajo (ver /sesiones/canales).
+             Menú propio, no <select>: el nativo de macOS no sigue el estilo de la app. -->
+        <div class="lv-canal">
+          <button type="button" id="lv-canal-btn" class="lv-canal-btn"
+                  aria-haspopup="listbox" aria-expanded="false" title="Cambiar de canal">
+            <span id="lv-canal-label">Congreso</span>
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5l3 3 3-3"/></svg>
+          </button>
+          <div class="lv-menu-dropdown lv-canal-menu" id="lv-canal-menu" role="listbox"
+               aria-label="Canal de YouTube" style="display:none"></div>
+        </div>
       </div>
       <button id="lv-refresh-btn" class="lv-refresh-btn" title="Actualizar lista">
         <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -208,6 +215,6 @@
 <script src="/static/purify.min.js"></script>
 <script src="/static/md.js"></script>
 <script src="/static/sse.js"></script>
-<script src="/static/live.js?v=2"></script>
+<script src="/static/live.js?v=3"></script>
 </body>
 </html>
