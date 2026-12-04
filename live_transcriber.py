@@ -154,7 +154,8 @@ async def _alimentar_fragmentos(proc, fragmentos: list, headers: dict, estado: d
 # Prompt de estilo para Whisper: sin esto, el modelo tiende a "limpiar" el habla
 # (omite muletillas y a veces palabras sueltas en tramos de voz baja).
 TRANSCRIBE_PROMPT = (
-    "Transcripción literal y textual en español de una sesión del Congreso del Perú. "
+    "Transcripción literal y textual en español del Perú: sesión del Congreso, "
+    "noticiero o conferencia de prensa. "
     "Incluye todas las muletillas y sonidos de habla como \"eh\", \"este\", \"o sea\", "
     "\"ajá\", \"mmm\", \"bueno\", sin resumir, sin limpiar ni omitir palabras, "
     "tal como se escuchan, incluso en voz baja o de fondo."

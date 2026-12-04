@@ -14,7 +14,7 @@
     } catch (e) { /* sin localStorage: sigue al sistema */ }
   </script>
   <link rel="stylesheet" href="/static/tokens.css?v=1">
-  <link rel="stylesheet" href="/static/live.css?v=3">
+  <link rel="stylesheet" href="/static/live.css?v=4">
 </head>
 <body>
 
@@ -28,7 +28,10 @@
           <circle cx="10" cy="10" r="8"/>
           <path d="M8 7l6 3-6 3V7z" stroke-linejoin="round"/>
         </svg>
-        Canal del Congreso
+        <!-- Canal cuyas transmisiones se listan abajo (ver /sesiones/canales) -->
+        <select id="lv-canal" class="lv-canal-select" aria-label="Canal de YouTube">
+          <option value="congreso">Congreso</option>
+        </select>
       </div>
       <button id="lv-refresh-btn" class="lv-refresh-btn" title="Actualizar lista">
         <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -36,6 +39,14 @@
         </svg>
       </button>
     </div>
+
+    <!-- Cualquier video de YouTube por su link: noticieros, conferencias, etc. -->
+    <form class="lv-link" id="lv-link-form" autocomplete="off">
+      <input id="lv-link-input" type="text" maxlength="500"
+             placeholder="Pega un link de YouTube…" aria-label="Link de un video de YouTube">
+      <button type="submit" id="lv-link-btn" class="lv-qa-btn">Abrir</button>
+      <div class="lv-link-error" id="lv-link-error" style="display:none"></div>
+    </form>
 
     <!-- Transcripciones ya hechas: se abren sin volver a procesar el video -->
     <div class="lv-saved" id="lv-saved" style="display:none">
@@ -48,7 +59,7 @@
         <span class="lv-dot-loader"></span>
         <span class="lv-dot-loader"></span>
         <span class="lv-dot-loader"></span>
-        <span>Cargando sesiones...</span>
+        <span>Cargando transmisiones...</span>
       </div>
     </div>
   </aside>
@@ -62,7 +73,7 @@
         <circle cx="32" cy="32" r="28"/>
         <path d="M24 22l20 10-20 10V22z" stroke-linejoin="round"/>
       </svg>
-      <p>Elige una sesión del canal del Congreso<br>para ver el video, transcribirla y preguntarle lo que se dijo</p>
+      <p>Elige una transmisión del canal o pega el link de un video<br>para verlo, transcribirlo y preguntarle lo que se dijo</p>
     </div>
 
     <!-- Vista de 3 columnas (se muestra al seleccionar un video) -->
@@ -197,6 +208,6 @@
 <script src="/static/purify.min.js"></script>
 <script src="/static/md.js"></script>
 <script src="/static/sse.js"></script>
-<script src="/static/live.js"></script>
+<script src="/static/live.js?v=2"></script>
 </body>
 </html>

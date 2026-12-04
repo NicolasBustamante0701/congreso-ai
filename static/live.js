@@ -125,19 +125,64 @@ document.addEventListener("click", () => {
   document.querySelectorAll(".lv-menu-dropdown").forEach(m => m.style.display = "none");
 });
 
-/* ── Load video list ─────────────────────────────────── */
+/* ── Canales y lista de transmisiones ────────────────── */
+const canalSel   = $("lv-canal");
+const linkForm   = $("lv-link-form");
+const linkInput  = $("lv-link-input");
+const linkBtn    = $("lv-link-btn");
+const linkError  = $("lv-link-error");
+const CANAL_KEY  = "diana_live_canal";
+
+async function loadCanales() {
+  let guardado = "";
+  try { guardado = localStorage.getItem(CANAL_KEY) || ""; } catch (_) {}
+  try {
+    const r = await fetch("/sesiones/canales");
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const { canales, default: porDefecto } = await r.json();
+    canalSel.innerHTML = "";
+    for (const c of canales) {
+      const opt = document.createElement("option");
+      opt.value = c.id;
+      opt.textContent = c.nombre;
+      canalSel.appendChild(opt);
+    }
+    canalSel.value = canales.some(c => c.id === guardado) ? guardado : porDefecto;
+  } catch (err) {
+    console.warn("no se pudieron cargar los canales:", err);   // queda el del Congreso
+  }
+}
+
+canalSel.addEventListener("change", () => {
+  try { localStorage.setItem(CANAL_KEY, canalSel.value); } catch (_) {}
+  loadVideos();
+});
+
+/* Si el usuario cambia de canal mientras carga otro, solo pinta la última. */
+let _videosReq = 0;
+
+function avisoLista(texto, color) {
+  const p = document.createElement("p");
+  p.className = "lv-list-msg";
+  p.style.cssText = `padding:16px 14px;font-size:12px;color:${color}`;
+  p.textContent = texto;
+  videoList.appendChild(p);
+}
+
 async function loadVideos() {
+  const req = ++_videosReq;
   listLoading.style.display = "flex";
-  // Clear existing cards
-  Array.from(videoList.querySelectorAll(".lv-video-card")).forEach(c => c.remove());
+  videoList.querySelectorAll(".lv-video-card, .lv-list-msg").forEach(c => c.remove());
 
   try {
-    const res  = await fetch("/sesiones/videos");
+    const res  = await fetch(`/sesiones/videos?canal=${encodeURIComponent(canalSel.value || "congreso")}`);
     const data = await res.json();
+    if (req !== _videosReq) return;
     listLoading.style.display = "none";
 
     if (!data.ok || !data.videos?.length) {
-      videoList.innerHTML += `<p style="padding:16px 14px;font-size:12px;color:#aaa">No se encontraron videos.</p>`;
+      avisoLista(data.error ? `No se pudo cargar el canal: ${data.error}` : "No se encontraron videos.",
+                 data.error ? "#c53030" : "#aaa");
       return;
     }
 
@@ -147,6 +192,7 @@ async function loadVideos() {
       card.dataset.id    = v.id;
       card.dataset.title = v.titulo;
       card.dataset.live  = v.en_vivo ? "1" : "0";
+      card.classList.toggle("active", v.id === currentVideoId);
 
       const liveBadge = v.en_vivo
         ? `<span class="lv-badge-live">🔴 EN VIVO</span>`
@@ -165,10 +211,36 @@ async function loadVideos() {
       videoList.appendChild(card);
     }
   } catch (err) {
+    if (req !== _videosReq) return;
     listLoading.style.display = "none";
-    videoList.innerHTML += `<p style="padding:16px 14px;font-size:12px;color:#c53030">Error al cargar: ${escHtml(String(err))}</p>`;
+    avisoLista(`Error al cargar: ${String(err)}`, "#c53030");
   }
 }
+
+/* ── Abrir un video por su link ──────────────────────── */
+linkForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const url = linkInput.value.trim();
+  if (!url) return;
+  linkError.style.display = "none";
+  linkBtn.disabled = true;
+  const orig = linkBtn.textContent;
+  linkBtn.textContent = "Abriendo…";
+  try {
+    const r = await fetch(`/sesiones/resolver?url=${encodeURIComponent(url)}`);
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || `HTTP ${r.status}`);
+    const titulo = d.canal ? `${d.titulo} — ${d.canal}` : d.titulo;
+    selectVideo(d.id, titulo, d.en_vivo);
+    linkInput.value = "";
+  } catch (err) {
+    linkError.textContent = err.message || String(err);
+    linkError.style.display = "";
+  } finally {
+    linkBtn.disabled = false;
+    linkBtn.textContent = orig;
+  }
+});
 
 /* ── Select a video ──────────────────────────────────── */
 function selectVideo(id, title, isLive) {
@@ -805,5 +877,5 @@ window.addEventListener("message", (e) => {
 });
 
 /* ── Init ────────────────────────────────────────────── */
-loadVideos();
+loadCanales().then(loadVideos);
 cargarGuardadas();

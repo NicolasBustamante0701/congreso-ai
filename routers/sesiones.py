@@ -3,11 +3,18 @@ import asyncio
 import functools
 import threading
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Query, Request
 from fastapi.responses import StreamingResponse
 
 from config import GROQ_API_KEY, LLM_API_KEY, logger
-from scraper import fetch_videos_youtube, get_yt_captions, transcribe_with_whisper
+from scraper import (
+    CANAL_DEFAULT,
+    CANALES_YT,
+    fetch_videos_youtube,
+    get_yt_captions,
+    resolver_video,
+    transcribe_with_whisper,
+)
 from services import llm, sse
 from services.prompt_registry import build_sesion_prompt
 
@@ -27,9 +34,22 @@ async def sesiones_cookies_status():
     return {"ok": bool(path), "path": path, "search_paths": COOKIE_PATHS}
 
 
+@router.get("/sesiones/canales")
+async def sesiones_canales():
+    """Canales de YouTube que se pueden elegir en la pantalla Live."""
+    return {"canales": [{"id": k, "nombre": v["nombre"]} for k, v in CANALES_YT.items()],
+            "default": CANAL_DEFAULT}
+
+
 @router.get("/sesiones/videos")
-async def sesiones_videos():
-    return await fetch_videos_youtube(limit=15)
+async def sesiones_videos(canal: str = Query(CANAL_DEFAULT, max_length=40)):
+    return await fetch_videos_youtube(limit=15, canal=canal)
+
+
+@router.get("/sesiones/resolver")
+async def sesiones_resolver(url: str = Query(..., max_length=500)):
+    """Datos de un video suelto a partir de un link pegado (cualquier canal)."""
+    return await resolver_video(url)
 
 
 async def _stream_resumen(titulo: str, texto: str):

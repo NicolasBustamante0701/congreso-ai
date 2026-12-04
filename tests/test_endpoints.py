@@ -341,3 +341,58 @@ async def test_chat_sin_pregunta_no_llama_al_modelo(client, cuerpo):
         r = await client.post("/chat", content=cuerpo, headers={"Content-Type": "application/json"})
     assert r.status_code == 400 and "error" in r.json()
     orq.assert_not_called()
+
+
+# ── Live: canales de YouTube y link pegado ───────────────────────────────────
+@pytest.mark.parametrize("texto", [
+    "https://www.youtube.com/live/Lm9GGY9osSo?si=sGvrzRQwrSAHCV2v",
+    "https://www.youtube.com/watch?v=Lm9GGY9osSo&t=120s",
+    "https://youtu.be/Lm9GGY9osSo?si=abc",
+    "youtube.com/shorts/Lm9GGY9osSo",
+    "https://www.youtube.com/embed/Lm9GGY9osSo",
+    "  Lm9GGY9osSo ",
+])
+def test_extraer_video_id_reconoce_links(texto):
+    from scraper import extraer_video_id
+    assert extraer_video_id(texto) == "Lm9GGY9osSo"
+
+
+@pytest.mark.parametrize("texto", ["", "hola", "https://www.youtube.com/@agencia.andina",
+                                   "https://www.youtube.com/watch?v=corto"])
+def test_extraer_video_id_rechaza_lo_que_no_es_video(texto):
+    from scraper import extraer_video_id
+    assert extraer_video_id(texto) == ""
+
+
+@pytest.mark.asyncio
+async def test_canales_incluye_congreso_y_medios(client):
+    r = await client.get("/sesiones/canales")
+    assert r.status_code == 200
+    data = r.json()
+    ids = [c["id"] for c in data["canales"]]
+    assert data["default"] == "congreso" and ids[0] == "congreso"
+    assert {"andina", "tvperu", "tvperu_noticias"} <= set(ids)
+
+
+@pytest.mark.asyncio
+async def test_videos_pasa_el_canal_elegido(client):
+    fake = AsyncMock(return_value={"ok": True, "videos": []})
+    with patch("routers.sesiones.fetch_videos_youtube", new=fake):
+        r = await client.get("/sesiones/videos?canal=andina")
+    assert r.status_code == 200
+    assert fake.await_args.kwargs["canal"] == "andina"
+
+
+@pytest.mark.asyncio
+async def test_videos_canal_desconocido_no_llama_a_youtube():
+    from scraper import fetch_videos_youtube
+    with patch("yt_dlp.YoutubeDL") as ydl:
+        data = await fetch_videos_youtube(canal="no-existe")
+    assert data["ok"] is False and not ydl.called
+
+
+@pytest.mark.asyncio
+async def test_resolver_link_invalido_no_llama_a_youtube(client):
+    with patch("yt_dlp.YoutubeDL") as ydl:
+        r = await client.get("/sesiones/resolver", params={"url": "esto no es un link"})
+    assert r.json()["ok"] is False and not ydl.called
