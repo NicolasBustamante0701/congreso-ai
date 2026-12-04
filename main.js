@@ -1,5 +1,6 @@
 const { app, BrowserWindow, shell, Menu, globalShortcut, ipcMain, dialog, nativeImage, safeStorage } = require('electron');
 const { spawn }  = require('child_process');
+const crypto     = require('crypto');
 const http       = require('http');
 const path       = require('path');
 const fs         = require('fs');
@@ -72,38 +73,73 @@ function logMain(...parts) {
 
 // ── API key propia del usuario ──────────────────────────────
 // La app se distribuye sin keys: cada usuario pega la suya en Ajustes de IA.
-// Se guarda en userData, cifrada con el llavero del sistema (safeStorage), y
-// se le pasa al server como variable de entorno. En desarrollo gana sobre el
-// .env porque load_dotenv no pisa variables ya definidas.
+// Se guarda en userData cifrada (AES-256-GCM) con una llave local propia
+// (ai-key.bin, permisos 600), y se le pasa al server como variable de
+// entorno. En desarrollo gana sobre el .env porque load_dotenv no pisa
+// variables ya definidas.
+//
+// Por qué no el llavero de macOS (safeStorage): Diana no tiene firma de
+// Apple Developer, solo firma ad-hoc, y el llavero reconoce a la app por esa
+// firma. Cada versión nueva (una por push a main, instalada sola por
+// updater.js) contaba como otra app, y macOS pedía la contraseña del llavero
+// al abrir — dos veces, porque Chromium también lo usa para las cookies
+// (visto el 03/12/2026). La llave local protege lo mismo que los permisos
+// del archivo: otra app que corra con tu usuario podría leerla.
 const AI_SETTINGS_FILE = path.join(app.getPath('userData'), 'ai-settings.json');
+const LOCAL_KEY_FILE   = path.join(app.getPath('userData'), 'ai-key.bin');
 const PROVIDER_ENV = {
   gemini: 'GEMINI_API_KEY', groq: 'GROQ_API_KEY',
   openai: 'OPENAI_API_KEY',
   mistral: 'MISTRAL_API_KEY',
 };
+const KEY_FIELDS = ['apiKey', 'groqKey', 'mistralKey'];
 
-// Sin llavero disponible la key NO se escribe a disco en texto plano: queda
-// solo en memoria hasta que se cierre la app, y Ajustes la vuelve a pedir.
+// Si no se puede escribir la llave local, la key NO va a disco en texto
+// plano: queda solo en memoria hasta que se cierre la app.
 const memKeys = {};
 
+let _llaveLocal = null;
+function llaveLocal() {
+  if (_llaveLocal) return _llaveLocal;
+  try {
+    const k = fs.readFileSync(LOCAL_KEY_FILE);
+    if (k.length === 32) return (_llaveLocal = k);
+  } catch { /* todavía no existe */ }
+  const k = crypto.randomBytes(32);
+  fs.mkdirSync(path.dirname(LOCAL_KEY_FILE), { recursive: true });
+  fs.writeFileSync(LOCAL_KEY_FILE, k, { mode: 0o600, flag: 'wx' });
+  return (_llaveLocal = k);
+}
+
 function encryptKey(value, field) {
-  if (safeStorage.isEncryptionAvailable()) {
-    return { enc: safeStorage.encryptString(value).toString('base64') };
+  try {
+    const iv = crypto.randomBytes(12);
+    const c = crypto.createCipheriv('aes-256-gcm', llaveLocal(), iv);
+    const datos = Buffer.concat([c.update(value, 'utf8'), c.final()]);
+    return { loc: Buffer.concat([iv, c.getAuthTag(), datos]).toString('base64') };
+  } catch (e) {
+    logMain(`no se pudo cifrar la key (${field}): ${e.message}; queda solo en memoria`);
+    memKeys[field] = value;
+    return { mem: true };
   }
-  logMain(`safeStorage no disponible: la key (${field}) queda solo en memoria`);
-  memKeys[field] = value;
-  return { mem: true };
 }
 
 function decryptKey(stored, field) {
   if (!stored) return '';
   if (stored.mem) return memKeys[field] || '';
-  // `plain` es de versiones anteriores que sí la guardaban sin cifrar: se
-  // sigue leyendo para no dejar al usuario sin key tras actualizar.
   try {
-    return stored.enc ? safeStorage.decryptString(Buffer.from(stored.enc, 'base64')) : (stored.plain || '');
+    if (stored.loc) {
+      const b = Buffer.from(stored.loc, 'base64');
+      const d = crypto.createDecipheriv('aes-256-gcm', llaveLocal(), b.subarray(0, 12));
+      d.setAuthTag(b.subarray(12, 28));
+      return Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8');
+    }
+    // `enc` (llavero) y `plain` son de versiones anteriores: se siguen
+    // leyendo para no dejar al usuario sin key tras actualizar.
+    if (stored.enc) return safeStorage.decryptString(Buffer.from(stored.enc, 'base64'));
+    return stored.plain || '';
   } catch (e) {
-    logMain(`no se pudo descifrar una API key guardada: ${e.message}`);
+    logMain(`no se pudo descifrar una API key guardada (${field}): ${e.message}`);
     return '';
   }
 }
@@ -121,6 +157,39 @@ function escribirAtomico(archivo, datos, opciones) {
 function readAiSettings() {
   try { return JSON.parse(fs.readFileSync(AI_SETTINGS_FILE, 'utf8')) || {}; }
   catch { return {}; }
+}
+
+// Keys guardadas todavía en el llavero (versiones anteriores): en esta
+// apertura se leen una última vez y se pasan a la llave local (ver
+// migrarKeysDelLlavero). Si no queda ninguna, Chromium usa un llavero
+// simulado y nunca toca el de macOS — sin esto, igual pedía la contraseña
+// para cifrar cookies aunque no hubiera ninguna key guardada. Tiene que ir
+// antes de que la app esté lista.
+const KEYS_EN_LLAVERO = KEY_FIELDS.some(f => readAiSettings()[f]?.enc);
+if (process.platform === 'darwin' && !KEYS_EN_LLAVERO) {
+  app.commandLine.appendSwitch('use-mock-keychain');
+}
+
+function migrarKeysDelLlavero() {
+  if (!KEYS_EN_LLAVERO) return;
+  const s = readAiSettings();
+  let migradas = 0;
+  for (const f of KEY_FIELDS) {
+    if (!s[f]?.enc) continue;
+    const valor = decryptKey(s[f], f);
+    // Si no se pudo leer (el usuario apretó Denegar), se deja como estaba:
+    // se reintenta la próxima vez en vez de perder la key.
+    if (!valor) continue;
+    const nuevo = encryptKey(valor, f);
+    if (nuevo.loc) { s[f] = nuevo; migradas++; }
+  }
+  if (!migradas) return;
+  try {
+    escribirAtomico(AI_SETTINGS_FILE, JSON.stringify(s), { encoding: 'utf8', mode: 0o600 });
+    logMain(`${migradas} key(s) pasadas del llavero a la llave local`);
+  } catch (e) {
+    logMain(`no se pudieron guardar las keys migradas: ${e.message}`);
+  }
 }
 
 function aiEnv() {
@@ -589,6 +658,7 @@ app.whenReady().then(() => {
   // abrir nada y la app vuelve a abrirse sola, ya actualizada.
   if (updater.instalarPendienteAlArrancar({ logMain })) { app.quit(); return; }
   Menu.setApplicationMenu(null);
+  migrarKeysDelLlavero();   // antes de startServer: aiEnv() lee las keys
   startServer();
   createWindow();
   updater.iniciar({ logMain, puerto: PORT, ventana: () => win });

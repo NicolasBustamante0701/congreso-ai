@@ -191,11 +191,17 @@ No usa electron-updater: en Mac ese exige firma de Apple Developer.
 ### Credenciales: el DMG sale sin keys
 
 Cada usuario pega su propia API key en **Ajustes de IA**, que se abre solo la
-primera vez. La key se guarda cifrada con el llavero de macOS (`safeStorage`,
-en `userData/ai-settings.json`), y Electron se la pasa al servidor por
-variable de entorno (`main.js`, `aiEnv`). Si el llavero no está disponible, la
-key queda solo en memoria hasta cerrar la app: nunca se escribe en texto
-plano.
+primera vez. La key se guarda cifrada (AES-256-GCM) en
+`userData/ai-settings.json`, con una llave local en `userData/ai-key.bin`
+(permisos 600), y Electron se la pasa al servidor por variable de entorno
+(`main.js`, `aiEnv`). Si no se puede escribir, la key queda solo en memoria
+hasta cerrar la app: nunca se escribe en texto plano.
+
+No se usa el llavero de macOS: sin firma de Apple Developer, cada versión
+nueva cuenta como otra app y macOS pedía la contraseña del llavero al abrir.
+Las keys que quedaron en el llavero de versiones anteriores se pasan a la
+llave local la primera vez que se abre la versión nueva (un último pedido de
+contraseña); desde ahí Chromium usa `--use-mock-keychain`.
 
 Hasta la versión anterior, el workflow escribía las keys del repo en
 `dist/server/.env` y viajaban en texto plano dentro del `.app`. **Las keys que
