@@ -44,16 +44,26 @@ html, body { height: 100%; background: var(--d-bg); overflow: hidden; }
 .lv-sidebar-title { min-width: 0; flex: 1; }
 .lv-sidebar-title svg { width: 16px; height: 16px; flex-shrink: 0; }
 
-/* Selector de canal: se ve como el título de antes, con flecha. */
-.lv-canal-select {
-  min-width: 0; flex: 1; max-width: 100%;
+/* Selector de canal: se ve como el título de antes, con flecha, y abre el
+   mismo menú que Copiar/PDF/Word. */
+.lv-canal { position: relative; min-width: 0; flex: 1; display: flex; }
+.lv-canal-btn {
+  min-width: 0; max-width: 100%;
+  display: inline-flex; align-items: center; gap: 5px;
   font: 800 13px var(--font); color: var(--text);
-  background: transparent; border: none; border-radius: 6px;
-  padding: 3px 4px; cursor: pointer; text-overflow: ellipsis;
+  background: none; border: none; border-radius: 6px;
+  padding: 3px 6px; margin-left: -2px; cursor: pointer;
 }
-.lv-canal-select:hover { background: var(--hover); }
-.lv-canal-select:focus-visible { outline: 2px solid var(--accent); }
-.lv-canal-select option { background: var(--bg); color: var(--text); }
+.lv-canal-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-canal-btn svg { width: 11px; height: 11px; flex-shrink: 0; color: var(--mid); transition: transform .15s; }
+.lv-canal-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.lv-canal-btn:hover, .lv-canal-btn[aria-expanded="true"] { background: var(--hover); }
+.lv-canal-btn:focus-visible { outline: 2px solid var(--accent); }
+.lv-canal-menu { left: 0; right: auto; min-width: 190px; }
+.lv-canal-menu .lv-menu-item { justify-content: space-between; color: var(--text); }
+.lv-canal-menu .lv-menu-item[aria-selected="true"] { background: var(--hover); }
+.lv-canal-menu .lv-menu-item svg { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .lv-canal-btn svg { transition: none; } }
 
 /* Pegar un link de YouTube */
 .lv-link {

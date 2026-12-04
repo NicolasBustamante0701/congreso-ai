@@ -126,12 +126,48 @@ document.addEventListener("click", () => {
 });
 
 /* ── Canales y lista de transmisiones ────────────────── */
-const canalSel   = $("lv-canal");
+const canalBtn   = $("lv-canal-btn");
+const canalLabel = $("lv-canal-label");
+const canalMenu  = $("lv-canal-menu");
 const linkForm   = $("lv-link-form");
 const linkInput  = $("lv-link-input");
 const linkBtn    = $("lv-link-btn");
 const linkError  = $("lv-link-error");
 const CANAL_KEY  = "diana_live_canal";
+const CHECK_ICON = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5l2.5 2.5L11 4.5"/></svg>';
+
+let canales     = [{ id: "congreso", nombre: "Congreso" }];
+let canalActual = "congreso";
+
+function pintarCanales() {
+  const actual = canales.find(c => c.id === canalActual) || canales[0];
+  canalLabel.textContent = actual.nombre;
+  canalMenu.innerHTML = "";
+  for (const c of canales) {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "lv-menu-item";
+    item.setAttribute("role", "option");
+    item.setAttribute("aria-selected", c.id === canalActual ? "true" : "false");
+    item.innerHTML = `<span>${escHtml(c.nombre)}</span>${c.id === canalActual ? CHECK_ICON : ""}`;
+    item.addEventListener("click", () => elegirCanal(c.id));
+    canalMenu.appendChild(item);
+  }
+}
+
+function cerrarMenuCanal() {
+  canalMenu.style.display = "none";
+  canalBtn.setAttribute("aria-expanded", "false");
+}
+
+function elegirCanal(id) {
+  cerrarMenuCanal();
+  if (id === canalActual) return;
+  canalActual = id;
+  try { localStorage.setItem(CANAL_KEY, id); } catch (_) {}
+  pintarCanales();
+  loadVideos();
+}
 
 async function loadCanales() {
   let guardado = "";
@@ -139,23 +175,31 @@ async function loadCanales() {
   try {
     const r = await fetch("/sesiones/canales");
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const { canales, default: porDefecto } = await r.json();
-    canalSel.innerHTML = "";
-    for (const c of canales) {
-      const opt = document.createElement("option");
-      opt.value = c.id;
-      opt.textContent = c.nombre;
-      canalSel.appendChild(opt);
-    }
-    canalSel.value = canales.some(c => c.id === guardado) ? guardado : porDefecto;
+    const data = await r.json();
+    if (data.canales?.length) canales = data.canales;
+    canalActual = canales.some(c => c.id === guardado) ? guardado : (data.default || canales[0].id);
   } catch (err) {
     console.warn("no se pudieron cargar los canales:", err);   // queda el del Congreso
   }
+  pintarCanales();
 }
 
-canalSel.addEventListener("change", () => {
-  try { localStorage.setItem(CANAL_KEY, canalSel.value); } catch (_) {}
-  loadVideos();
+canalBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  const abrir = canalMenu.style.display === "none";
+  document.querySelectorAll(".lv-menu-dropdown").forEach(m => m.style.display = "none");
+  canalMenu.style.display = abrir ? "flex" : "none";
+  canalBtn.setAttribute("aria-expanded", abrir ? "true" : "false");
+  if (abrir) canalMenu.querySelector('[aria-selected="true"]')?.focus();
+});
+canalMenu.addEventListener("click", (e) => e.stopPropagation());
+document.addEventListener("click", () => canalBtn.setAttribute("aria-expanded", "false"));
+canalMenu.addEventListener("keydown", (e) => {
+  const items = [...canalMenu.querySelectorAll(".lv-menu-item")];
+  const i = items.indexOf(document.activeElement);
+  if (e.key === "Escape") { cerrarMenuCanal(); canalBtn.focus(); }
+  else if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+  else if (e.key === "ArrowUp")   { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
 });
 
 /* Si el usuario cambia de canal mientras carga otro, solo pinta la última. */
@@ -175,7 +219,7 @@ async function loadVideos() {
   videoList.querySelectorAll(".lv-video-card, .lv-list-msg").forEach(c => c.remove());
 
   try {
-    const res  = await fetch(`/sesiones/videos?canal=${encodeURIComponent(canalSel.value || "congreso")}`);
+    const res  = await fetch(`/sesiones/videos?canal=${encodeURIComponent(canalActual)}`);
     const data = await res.json();
     if (req !== _videosReq) return;
     listLoading.style.display = "none";
