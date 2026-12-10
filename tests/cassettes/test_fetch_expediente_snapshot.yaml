@@ -28,11 +28,10 @@ interactions:
         - 2023","desPerLegAbrev":"2022","fecIni":"2022-07-27T00:00:00","fecFin":"2023-07-26T00:00:00","activo":true},{"perParId":2021,"perLegId":2023,"desPerLeg":"2023
         - 2024","desPerLegAbrev":"2023","fecIni":"2023-07-27T00:00:00","fecFin":"2024-07-26T00:00:00","activo":true},{"perParId":2021,"perLegId":2024,"desPerLeg":"2024
         - 2025","desPerLegAbrev":"2024","fecIni":"2024-07-27T00:00:00","fecFin":"2025-07-26T00:00:00","activo":true},{"perParId":2021,"perLegId":2025,"desPerLeg":"2025
-        - 2026","desPerLegAbrev":"2025","fecIni":"2025-07-27T00:00:00","fecFin":"2026-07-26T00:00:00","activo":true}]}],"timestamp":"2026-11-19T14:46:36.127-05:00"}'
+        - 2026","desPerLegAbrev":"2025","fecIni":"2025-07-27T00:00:00","fecFin":"2026-07-26T00:00:00","activo":true}]}],"timestamp":"2026-12-10T18:40:25.875-05:00"}'
     headers:
       access-control-allow-credentials:
-      - 'true'
-      - 'true'
+      - true,true
       access-control-allow-headers:
       - '*'
       access-control-allow-methods:
@@ -43,17 +42,13 @@ interactions:
       - '3600'
       cache-control:
       - no-cache, no-store, max-age=0, must-revalidate
-      connection:
-      - keep-alive
-      content-length:
-      - '1444'
       content-security-policy:
       - frame-ancestors 'self' https://congreso.gob.pe https://*.congreso.gob.pe https://congreso.net
         https://*.congreso.net;
       content-type:
       - application/json; charset=UTF-8
       date:
-      - Thu, 19 Nov 2026 19:46:36 GMT
+      - Thu, 10 Dec 2026 23:40:25 GMT
       expires:
       - '0'
       permissions-policy:
@@ -62,6 +57,8 @@ interactions:
       - no-cache
       referrer-policy:
       - unsafe-url
+      server:
+      - volt-adc
       strict-transport-security:
       - max-age=63072000; includeSubDomains; preload
       - max-age=31536000 ; includeSubDomains
@@ -74,21 +71,25 @@ interactions:
       - 1.1 kong/3.10.0.2-enterprise-edition
       x-content-type-options:
       - nosniff
+      x-envoy-upstream-service-time:
+      - '481'
       x-frame-options:
       - DENY
       x-kong-proxy-latency:
-      - '1'
+      - '0'
       x-kong-request-id:
-      - e6625f7ad817461dae06b926c99bcd23
+      - b8a0dc0af1c4de7f46a9642db97a852e
       x-kong-upstream-latency:
       - '9'
+      x-volterra-location:
+      - b-sp4-sao
       x-xss-protection:
       - 1; mode=block
     status:
       code: 200
       message: OK
 - request:
-    body: '{"page":0,"size":20,"perParId":2026,"codTipoParl":"D","pleyNum":14864}'
+    body: '{"perParId":2026,"codTipoParl":"D","pleyNum":14864,"rowStart":0,"pageSize":20}'
     headers:
       accept:
       - application/json, text/html, */*
@@ -99,7 +100,7 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '70'
+      - '78'
       content-type:
       - application/json
       host:
@@ -110,11 +111,10 @@ interactions:
     uri: https://api.congreso.gob.pe/spley-portal-service/proyecto-ley/lista-con-filtro
   response:
     body:
-      string: '{"code":200,"status":"success","data":{"proyectos":[],"rowsTotal":0},"timestamp":"2026-11-19T14:46:36.774-05:00"}'
+      string: '{"code":200,"status":"success","data":{"proyectos":[],"rowsTotal":0},"timestamp":"2026-12-10T18:40:26.679-05:00"}'
     headers:
       access-control-allow-credentials:
-      - 'true'
-      - 'true'
+      - true,true
       access-control-allow-headers:
       - '*'
       access-control-allow-methods:
@@ -125,17 +125,13 @@ interactions:
       - '3600'
       cache-control:
       - no-cache, no-store, max-age=0, must-revalidate
-      connection:
-      - keep-alive
-      content-length:
-      - '113'
       content-security-policy:
       - frame-ancestors 'self' https://congreso.gob.pe https://*.congreso.gob.pe https://congreso.net
         https://*.congreso.net;
       content-type:
       - application/json; charset=UTF-8
       date:
-      - Thu, 19 Nov 2026 19:46:36 GMT
+      - Thu, 10 Dec 2026 23:40:26 GMT
       expires:
       - '0'
       permissions-policy:
@@ -144,31 +140,39 @@ interactions:
       - no-cache
       referrer-policy:
       - unsafe-url
+      server:
+      - volt-adc
       strict-transport-security:
       - max-age=63072000; includeSubDomains; preload
       - max-age=31536000 ; includeSubDomains
       - max-age=31536000; includeSubDomains; preload
+      transfer-encoding:
+      - chunked
       vary:
       - Origin,Access-Control-Request-Method,Access-Control-Request-Headers
       via:
       - 1.1 kong/3.10.0.2-enterprise-edition
       x-content-type-options:
       - nosniff
+      x-envoy-upstream-service-time:
+      - '233'
       x-frame-options:
       - DENY
       x-kong-proxy-latency:
       - '1'
       x-kong-request-id:
-      - 5e782c58008e026f9b157a665e843b14
+      - ef743a49cfa28568e845b42cd083386e
       x-kong-upstream-latency:
-      - '35'
+      - '23'
+      x-volterra-location:
+      - sp4-sao
       x-xss-protection:
       - 1; mode=block
     status:
       code: 200
       message: OK
 - request:
-    body: '{"page":0,"size":20,"perParId":2026,"codTipoParl":"C","pleyNum":14864}'
+    body: '{"perParId":2026,"codTipoParl":"C","pleyNum":14864,"rowStart":0,"pageSize":20}'
     headers:
       accept:
       - application/json, text/html, */*
@@ -179,7 +183,7 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '70'
+      - '78'
       content-type:
       - application/json
       host:
@@ -190,11 +194,10 @@ interactions:
     uri: https://api.congreso.gob.pe/spley-portal-service/proyecto-ley/lista-con-filtro
   response:
     body:
-      string: '{"code":200,"status":"success","data":{"proyectos":[],"rowsTotal":0},"timestamp":"2026-11-19T14:46:36.648-05:00"}'
+      string: '{"code":200,"status":"success","data":{"proyectos":[],"rowsTotal":0},"timestamp":"2026-12-10T18:40:26.918-05:00"}'
     headers:
       access-control-allow-credentials:
-      - 'true'
-      - 'true'
+      - true,true
       access-control-allow-headers:
       - '*'
       access-control-allow-methods:
@@ -205,17 +208,13 @@ interactions:
       - '3600'
       cache-control:
       - no-cache, no-store, max-age=0, must-revalidate
-      connection:
-      - keep-alive
-      content-length:
-      - '113'
       content-security-policy:
       - frame-ancestors 'self' https://congreso.gob.pe https://*.congreso.gob.pe https://congreso.net
         https://*.congreso.net;
       content-type:
       - application/json; charset=UTF-8
       date:
-      - Thu, 19 Nov 2026 19:46:36 GMT
+      - Thu, 10 Dec 2026 23:40:26 GMT
       expires:
       - '0'
       permissions-policy:
@@ -224,31 +223,39 @@ interactions:
       - no-cache
       referrer-policy:
       - unsafe-url
+      server:
+      - volt-adc
       strict-transport-security:
       - max-age=63072000; includeSubDomains; preload
       - max-age=31536000 ; includeSubDomains
       - max-age=31536000; includeSubDomains; preload
+      transfer-encoding:
+      - chunked
       vary:
       - Origin,Access-Control-Request-Method,Access-Control-Request-Headers
       via:
       - 1.1 kong/3.10.0.2-enterprise-edition
       x-content-type-options:
       - nosniff
+      x-envoy-upstream-service-time:
+      - '487'
       x-frame-options:
       - DENY
       x-kong-proxy-latency:
-      - '1'
+      - '0'
       x-kong-request-id:
-      - 3cbb37589b06f12b58488222ba5dc626
+      - f206c8036e450f3f5b530563c576cc5f
       x-kong-upstream-latency:
-      - '33'
+      - '20'
+      x-volterra-location:
+      - sp4-sao
       x-xss-protection:
       - 1; mode=block
     status:
       code: 200
       message: OK
 - request:
-    body: '{"page":0,"size":20,"perParId":2021,"codTipoParl":"C","pleyNum":14864}'
+    body: '{"perParId":2021,"codTipoParl":"C","pleyNum":14864,"rowStart":0,"pageSize":20}'
     headers:
       accept:
       - application/json, text/html, */*
@@ -259,7 +266,7 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '70'
+      - '78'
       content-type:
       - application/json
       host:
@@ -272,12 +279,12 @@ interactions:
     body:
       string: "{\"code\":200,\"status\":\"success\",\"data\":{\"proyectos\":[{\"perParId\":2021,\"pleyNum\":14864,\"proyectoLey\":\"14864/2025-CR\",\"desEstado\":\"PRESENTADO\",\"fecPresentacion\":\"2026-07-22T00:00:00.000-05:00\",\"titulo\":\"PROYECTO
         DE LEY QUE RESTITUYE LA COMPETENCIA DE LA JURISDICCI\xD3N ORDINARIA SOBRE
-        LOS PROCESOS PENALES SEGUIDOS CONTRA MILITARES Y POLIC\xCDAS\",\"desProponente\":\"Congreso\",\"autores\":\"Luque
-        Ibarra, Ruth; Baz\xE1n Narro, Sigrid Tesoro; Paredes Piqu\xE9, Susel Ana Mar\xEDa\",\"codTipoParl\":\"C\",\"codTipoParlActual\":\"C\",\"rowsTotal\":0}],\"rowsTotal\":0},\"timestamp\":\"2026-11-19T14:46:36.934-05:00\"}"
+        LOS PROCESOS PENALES SEGUIDOS CONTRA MILITARES Y POLIC\xCDAS\",\"desProponente\":\"Congreso
+        de la Rep\xFAblica\",\"autores\":\"Luque Ibarra, Ruth; Baz\xE1n Narro, Sigrid
+        Tesoro; Paredes Piqu\xE9, Susel Ana Mar\xEDa\",\"codTipoParl\":\"C\",\"codTipoParlActual\":\"C\",\"rowsTotal\":1,\"proposiciones\":[{\"pleyNum\":14864,\"perParId\":2021,\"codTipoParl\":\"C\",\"proyectoLey\":\"14864/2025-CR\",\"principal\":true}]}],\"rowsTotal\":1},\"timestamp\":\"2026-12-10T18:40:27.058-05:00\"}"
     headers:
       access-control-allow-credentials:
-      - 'true'
-      - 'true'
+      - true,true
       access-control-allow-headers:
       - '*'
       access-control-allow-methods:
@@ -288,17 +295,13 @@ interactions:
       - '3600'
       cache-control:
       - no-cache, no-store, max-age=0, must-revalidate
-      connection:
-      - keep-alive
-      content-length:
-      - '579'
       content-security-policy:
       - frame-ancestors 'self' https://congreso.gob.pe https://*.congreso.gob.pe https://congreso.net
         https://*.congreso.net;
       content-type:
       - application/json; charset=UTF-8
       date:
-      - Thu, 19 Nov 2026 19:46:36 GMT
+      - Thu, 10 Dec 2026 23:40:27 GMT
       expires:
       - '0'
       permissions-policy:
@@ -307,6 +310,8 @@ interactions:
       - no-cache
       referrer-policy:
       - unsafe-url
+      server:
+      - volt-adc
       strict-transport-security:
       - max-age=63072000; includeSubDomains; preload
       - max-age=31536000 ; includeSubDomains
@@ -319,21 +324,25 @@ interactions:
       - 1.1 kong/3.10.0.2-enterprise-edition
       x-content-type-options:
       - nosniff
+      x-envoy-upstream-service-time:
+      - '626'
       x-frame-options:
       - DENY
       x-kong-proxy-latency:
       - '0'
       x-kong-request-id:
-      - ad61fe51f2ddd42ed3d1a0562d07cf66
+      - 95fe5167533d0f0f0a8b0403d8d9f202
       x-kong-upstream-latency:
-      - '5'
+      - '22'
+      x-volterra-location:
+      - sp4-sao
       x-xss-protection:
       - 1; mode=block
     status:
       code: 200
       message: OK
 - request:
-    body: '{"page":0,"size":20,"perParId":2026,"codTipoParl":"S","pleyNum":14864}'
+    body: '{"perParId":2026,"codTipoParl":"S","pleyNum":14864,"rowStart":0,"pageSize":20}'
     headers:
       accept:
       - application/json, text/html, */*
@@ -344,7 +353,7 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '70'
+      - '78'
       content-type:
       - application/json
       host:
@@ -355,11 +364,10 @@ interactions:
     uri: https://api.congreso.gob.pe/spley-portal-service/proyecto-ley/lista-con-filtro
   response:
     body:
-      string: '{"code":200,"status":"success","data":{"proyectos":[],"rowsTotal":0},"timestamp":"2026-11-19T14:46:36.944-05:00"}'
+      string: '{"code":200,"status":"success","data":{"proyectos":[],"rowsTotal":0},"timestamp":"2026-12-10T18:40:27.083-05:00"}'
     headers:
       access-control-allow-credentials:
-      - 'true'
-      - 'true'
+      - true,true
       access-control-allow-headers:
       - '*'
       access-control-allow-methods:
@@ -370,17 +378,13 @@ interactions:
       - '3600'
       cache-control:
       - no-cache, no-store, max-age=0, must-revalidate
-      connection:
-      - keep-alive
-      content-length:
-      - '113'
       content-security-policy:
       - frame-ancestors 'self' https://congreso.gob.pe https://*.congreso.gob.pe https://congreso.net
         https://*.congreso.net;
       content-type:
       - application/json; charset=UTF-8
       date:
-      - Thu, 19 Nov 2026 19:46:36 GMT
+      - Thu, 10 Dec 2026 23:40:27 GMT
       expires:
       - '0'
       permissions-policy:
@@ -389,24 +393,32 @@ interactions:
       - no-cache
       referrer-policy:
       - unsafe-url
+      server:
+      - volt-adc
       strict-transport-security:
       - max-age=63072000; includeSubDomains; preload
       - max-age=31536000 ; includeSubDomains
       - max-age=31536000; includeSubDomains; preload
+      transfer-encoding:
+      - chunked
       vary:
       - Origin,Access-Control-Request-Method,Access-Control-Request-Headers
       via:
       - 1.1 kong/3.10.0.2-enterprise-edition
       x-content-type-options:
       - nosniff
+      x-envoy-upstream-service-time:
+      - '645'
       x-frame-options:
       - DENY
       x-kong-proxy-latency:
-      - '1'
+      - '0'
       x-kong-request-id:
-      - 26ef2c6a59a3bc0df4fd5d395b106343
+      - 81c238751c32d87fd0ad333a31d90e54
       x-kong-upstream-latency:
-      - '21'
+      - '17'
+      x-volterra-location:
+      - b-sp4-sao
       x-xss-protection:
       - 1; mode=block
     status:
@@ -428,15 +440,14 @@ interactions:
       referer:
       - https://wb2server.congreso.gob.pe/spley-portal/
     method: GET
-    uri: https://api.congreso.gob.pe/spley-portal-service/expediente/ICnrsvoH7U-3Sjp2uTAa2A/TGt54DUjVCeW2NVOughS7Q/acumulados?codTipoParl=C
+    uri: https://api.congreso.gob.pe/spley-portal-service/expediente/ICnrsvoH7U-3Sjp2uTAa2A/TGt54DUjVCeW2NVOughS7Q/documentacion?codTipoParl=C
   response:
     body:
-      string: '{"code":404,"status":"No handler found for GET /spley-portal-service/expediente/ICnrsvoH7U-3Sjp2uTAa2A/TGt54DUjVCeW2NVOughS7Q/acumulados","message":"No
-        handler found for GET /spley-portal-service/expediente/ICnrsvoH7U-3Sjp2uTAa2A/TGt54DUjVCeW2NVOughS7Q/acumulados","timestamp":"2026-11-19T14:46:39.102-05:00"}'
+      string: '{"code":404,"status":"No handler found for GET /spley-portal-service/expediente/ICnrsvoH7U-3Sjp2uTAa2A/TGt54DUjVCeW2NVOughS7Q/documentacion","message":"No
+        handler found for GET /spley-portal-service/expediente/ICnrsvoH7U-3Sjp2uTAa2A/TGt54DUjVCeW2NVOughS7Q/documentacion","timestamp":"2026-12-10T18:40:28.130-05:00"}'
     headers:
       access-control-allow-credentials:
-      - 'true'
-      - 'true'
+      - true,true
       access-control-allow-headers:
       - '*'
       access-control-allow-methods:
@@ -447,17 +458,13 @@ interactions:
       - '3600'
       cache-control:
       - no-cache, no-store, max-age=0, must-revalidate
-      connection:
-      - keep-alive
-      content-length:
-      - '309'
       content-security-policy:
       - frame-ancestors 'self' https://congreso.gob.pe https://*.congreso.gob.pe https://congreso.net
         https://*.congreso.net;
       content-type:
       - application/json; charset=UTF-8
       date:
-      - Thu, 19 Nov 2026 19:46:39 GMT
+      - Thu, 10 Dec 2026 23:40:28 GMT
       expires:
       - '0'
       permissions-policy:
@@ -466,6 +473,8 @@ interactions:
       - no-cache
       referrer-policy:
       - unsafe-url
+      server:
+      - volt-adc
       strict-transport-security:
       - max-age=63072000; includeSubDomains; preload
       - max-age=31536000 ; includeSubDomains
@@ -478,14 +487,98 @@ interactions:
       - 1.1 kong/3.10.0.2-enterprise-edition
       x-content-type-options:
       - nosniff
+      x-envoy-upstream-service-time:
+      - '476'
       x-frame-options:
       - DENY
       x-kong-proxy-latency:
       - '0'
       x-kong-request-id:
-      - 73006d43a8581e0b099042523e01576e
+      - 61a9cc23d656db63049e4e6b5ba9f979
       x-kong-upstream-latency:
-      - '3'
+      - '4'
+      x-volterra-location:
+      - sp4-sao
+      x-xss-protection:
+      - 1; mode=block
+    status:
+      code: 404
+      message: Not Found
+- request:
+    body: ''
+    headers:
+      accept:
+      - application/json, text/html, */*
+      accept-encoding:
+      - gzip, deflate, br
+      accept-language:
+      - es-PE,es;q=0.9
+      connection:
+      - keep-alive
+      host:
+      - api.congreso.gob.pe
+      referer:
+      - https://wb2server.congreso.gob.pe/spley-portal/
+    method: GET
+    uri: https://api.congreso.gob.pe/spley-portal-service/expediente/ICnrsvoH7U-3Sjp2uTAa2A/TGt54DUjVCeW2NVOughS7Q/opinion-ciudadana?codTipoParl=C
+  response:
+    body:
+      string: '{"code":404,"status":"No handler found for GET /spley-portal-service/expediente/ICnrsvoH7U-3Sjp2uTAa2A/TGt54DUjVCeW2NVOughS7Q/opinion-ciudadana","message":"No
+        handler found for GET /spley-portal-service/expediente/ICnrsvoH7U-3Sjp2uTAa2A/TGt54DUjVCeW2NVOughS7Q/opinion-ciudadana","timestamp":"2026-12-10T18:40:28.132-05:00"}'
+    headers:
+      access-control-allow-credentials:
+      - true,true
+      access-control-allow-headers:
+      - '*'
+      access-control-allow-methods:
+      - GET, POST, PUT, DELETE, OPTIONS, PATCH
+      access-control-expose-headers:
+      - Content-Disposition, Content-Length, Content-Type
+      access-control-max-age:
+      - '3600'
+      cache-control:
+      - no-cache, no-store, max-age=0, must-revalidate
+      content-security-policy:
+      - frame-ancestors 'self' https://congreso.gob.pe https://*.congreso.gob.pe https://congreso.net
+        https://*.congreso.net;
+      content-type:
+      - application/json; charset=UTF-8
+      date:
+      - Thu, 10 Dec 2026 23:40:28 GMT
+      expires:
+      - '0'
+      permissions-policy:
+      - fullscreen=(self)
+      pragma:
+      - no-cache
+      referrer-policy:
+      - unsafe-url
+      server:
+      - volt-adc
+      strict-transport-security:
+      - max-age=63072000; includeSubDomains; preload
+      - max-age=31536000 ; includeSubDomains
+      - max-age=31536000; includeSubDomains; preload
+      transfer-encoding:
+      - chunked
+      vary:
+      - Origin,Access-Control-Request-Method,Access-Control-Request-Headers
+      via:
+      - 1.1 kong/3.10.0.2-enterprise-edition
+      x-content-type-options:
+      - nosniff
+      x-envoy-upstream-service-time:
+      - '478'
+      x-frame-options:
+      - DENY
+      x-kong-proxy-latency:
+      - '1'
+      x-kong-request-id:
+      - 0d016e3d86c72c1fd36aed01176fd25b
+      x-kong-upstream-latency:
+      - '4'
+      x-volterra-location:
+      - b-sp4-sao
       x-xss-protection:
       - 1; mode=block
     status:
@@ -511,11 +604,10 @@ interactions:
   response:
     body:
       string: '{"code":404,"status":"No handler found for GET /spley-portal-service/expediente/ICnrsvoH7U-3Sjp2uTAa2A/TGt54DUjVCeW2NVOughS7Q/secciones","message":"No
-        handler found for GET /spley-portal-service/expediente/ICnrsvoH7U-3Sjp2uTAa2A/TGt54DUjVCeW2NVOughS7Q/secciones","timestamp":"2026-11-19T14:46:39.106-05:00"}'
+        handler found for GET /spley-portal-service/expediente/ICnrsvoH7U-3Sjp2uTAa2A/TGt54DUjVCeW2NVOughS7Q/secciones","timestamp":"2026-12-10T18:40:28.294-05:00"}'
     headers:
       access-control-allow-credentials:
-      - 'true'
-      - 'true'
+      - true,true
       access-control-allow-headers:
       - '*'
       access-control-allow-methods:
@@ -526,17 +618,13 @@ interactions:
       - '3600'
       cache-control:
       - no-cache, no-store, max-age=0, must-revalidate
-      connection:
-      - keep-alive
-      content-length:
-      - '307'
       content-security-policy:
       - frame-ancestors 'self' https://congreso.gob.pe https://*.congreso.gob.pe https://congreso.net
         https://*.congreso.net;
       content-type:
       - application/json; charset=UTF-8
       date:
-      - Thu, 19 Nov 2026 19:46:39 GMT
+      - Thu, 10 Dec 2026 23:40:28 GMT
       expires:
       - '0'
       permissions-policy:
@@ -545,6 +633,8 @@ interactions:
       - no-cache
       referrer-policy:
       - unsafe-url
+      server:
+      - volt-adc
       strict-transport-security:
       - max-age=63072000; includeSubDomains; preload
       - max-age=31536000 ; includeSubDomains
@@ -557,14 +647,18 @@ interactions:
       - 1.1 kong/3.10.0.2-enterprise-edition
       x-content-type-options:
       - nosniff
+      x-envoy-upstream-service-time:
+      - '637'
       x-frame-options:
       - DENY
       x-kong-proxy-latency:
       - '1'
       x-kong-request-id:
-      - 1b63ec7ac62e6802fc44bc1947ae9f6a
+      - e089bc38b6b79e79e7f8f671c9dce344
       x-kong-upstream-latency:
-      - '2'
+      - '12'
+      x-volterra-location:
+      - b-sp4-sao
       x-xss-protection:
       - 1; mode=block
     status:
@@ -586,15 +680,14 @@ interactions:
       referer:
       - https://wb2server.congreso.gob.pe/spley-portal/
     method: GET
-    uri: https://api.congreso.gob.pe/spley-portal-service/expediente/ICnrsvoH7U-3Sjp2uTAa2A/TGt54DUjVCeW2NVOughS7Q/documentacion?codTipoParl=C
+    uri: https://api.congreso.gob.pe/spley-portal-service/expediente/ICnrsvoH7U-3Sjp2uTAa2A/TGt54DUjVCeW2NVOughS7Q/acumulados?codTipoParl=C
   response:
     body:
-      string: '{"code":404,"status":"No handler found for GET /spley-portal-service/expediente/ICnrsvoH7U-3Sjp2uTAa2A/TGt54DUjVCeW2NVOughS7Q/documentacion","message":"No
-        handler found for GET /spley-portal-service/expediente/ICnrsvoH7U-3Sjp2uTAa2A/TGt54DUjVCeW2NVOughS7Q/documentacion","timestamp":"2026-11-19T14:46:39.106-05:00"}'
+      string: '{"code":404,"status":"No handler found for GET /spley-portal-service/expediente/ICnrsvoH7U-3Sjp2uTAa2A/TGt54DUjVCeW2NVOughS7Q/acumulados","message":"No
+        handler found for GET /spley-portal-service/expediente/ICnrsvoH7U-3Sjp2uTAa2A/TGt54DUjVCeW2NVOughS7Q/acumulados","timestamp":"2026-12-10T18:40:28.293-05:00"}'
     headers:
       access-control-allow-credentials:
-      - 'true'
-      - 'true'
+      - true,true
       access-control-allow-headers:
       - '*'
       access-control-allow-methods:
@@ -605,17 +698,13 @@ interactions:
       - '3600'
       cache-control:
       - no-cache, no-store, max-age=0, must-revalidate
-      connection:
-      - keep-alive
-      content-length:
-      - '315'
       content-security-policy:
       - frame-ancestors 'self' https://congreso.gob.pe https://*.congreso.gob.pe https://congreso.net
         https://*.congreso.net;
       content-type:
       - application/json; charset=UTF-8
       date:
-      - Thu, 19 Nov 2026 19:46:39 GMT
+      - Thu, 10 Dec 2026 23:40:28 GMT
       expires:
       - '0'
       permissions-policy:
@@ -624,6 +713,8 @@ interactions:
       - no-cache
       referrer-policy:
       - unsafe-url
+      server:
+      - volt-adc
       strict-transport-security:
       - max-age=63072000; includeSubDomains; preload
       - max-age=31536000 ; includeSubDomains
@@ -636,14 +727,18 @@ interactions:
       - 1.1 kong/3.10.0.2-enterprise-edition
       x-content-type-options:
       - nosniff
+      x-envoy-upstream-service-time:
+      - '638'
       x-frame-options:
       - DENY
       x-kong-proxy-latency:
-      - '0'
+      - '1'
       x-kong-request-id:
-      - e563164fdc24dd4b6166192a64dcbe06
+      - 353cf51d1adca5471de00a011b4d9f78
       x-kong-upstream-latency:
-      - '4'
+      - '6'
+      x-volterra-location:
+      - sp4-sao
       x-xss-protection:
       - 1; mode=block
     status:
@@ -669,17 +764,18 @@ interactions:
   response:
     body:
       string: "{\"code\":200,\"status\":\"success\",\"data\":{\"general\":{\"pleyId\":20805,\"perParId\":2021,\"proyectoLey\":\"14864/2025-CR\",\"desPerParAbrev\":\"2021-2026\",\"indBicameral\":false,\"perParFecInicio\":\"2021-07-22T00:00:00\",\"perParFecFin\":\"2026-07-26T00:00:00\",\"desLegis\":\"Segunda
-        Legislatura Ordinaria 2025\",\"fecPresentacion\":\"2026-07-22\",\"desProponente\":\"Congreso\",\"titulo\":\"PROYECTO
-        DE LEY QUE RESTITUYE LA COMPETENCIA DE LA JURISDICCI\xD3N ORDINARIA SOBRE
-        LOS PROCESOS PENALES SEGUIDOS CONTRA MILITARES Y POLIC\xCDAS\",\"sumilla\":\"PROPONE
-        RESTITUIR LA COMPETENCIA DE LA JURISDICCI\xD3N ORDINARIA PARA CONOCER LOS
-        PROCESOS PENALES SEGUIDOS CONTRA MIEMBROS DE LAS FUERZAS ARMADAS Y DE LA POLIC\xCDA
-        NACIONAL DEL PER\xDA POR HECHOS QUE NO CONSTITUYAN DELITOS DE FUNCI\xD3N,
-        GARANTIZANDO EL DERECHO AL JUEZ NATURAL Y EL CAR\xC1CTER EXCEPCIONAL DE LA
-        JURISDICCI\xD3N MILITAR POLICIAL, DE CONFORMIDAD CON LA CONSTITUCI\xD3N POL\xCDTICA.
-        PARA ELLO, SE DEJAN SIN EFECTO LAS DISPOSICIONES DE LA LEY 32735 QUE PERMITEN
-        EL DESPLAZAMIENTO DE LA JURISDICCI\xD3N ORDINARIA Y EL ARCHIVO DE LOS PROCESOS
-        PENALES TRAMITADOS ANTE ELLA\",\"desGpar\":\"Bloque Democr\xE1tico Popular\",\"estadoId\":1,\"desEstado\":\"PRESENTADO\",\"publico\":true,\"remitidaSentido\":null,\"remitidaProyectoLey\":null,\"remitidaPerParId\":null,\"remitidaPleyNum\":null,\"remitidaCodTipoParl\":null},\"seguimientos\":[{\"fecha\":\"2026-07-22T00:00:00.000-05:00\",\"desEstado\":\"PRESENTADO\",\"desComisiones\":null,\"detalle\":\"PROYECTO
+        Legislatura Ordinaria 2025\",\"fecPresentacion\":\"2026-07-22\",\"desProponente\":\"Congreso
+        de la Rep\xFAblica\",\"titulo\":\"PROYECTO DE LEY QUE RESTITUYE LA COMPETENCIA
+        DE LA JURISDICCI\xD3N ORDINARIA SOBRE LOS PROCESOS PENALES SEGUIDOS CONTRA
+        MILITARES Y POLIC\xCDAS\",\"sumilla\":\"PROPONE RESTITUIR LA COMPETENCIA DE
+        LA JURISDICCI\xD3N ORDINARIA PARA CONOCER LOS PROCESOS PENALES SEGUIDOS CONTRA
+        MIEMBROS DE LAS FUERZAS ARMADAS Y DE LA POLIC\xCDA NACIONAL DEL PER\xDA POR
+        HECHOS QUE NO CONSTITUYAN DELITOS DE FUNCI\xD3N, GARANTIZANDO EL DERECHO AL
+        JUEZ NATURAL Y EL CAR\xC1CTER EXCEPCIONAL DE LA JURISDICCI\xD3N MILITAR POLICIAL,
+        DE CONFORMIDAD CON LA CONSTITUCI\xD3N POL\xCDTICA. PARA ELLO, SE DEJAN SIN
+        EFECTO LAS DISPOSICIONES DE LA LEY 32735 QUE PERMITEN EL DESPLAZAMIENTO DE
+        LA JURISDICCI\xD3N ORDINARIA Y EL ARCHIVO DE LOS PROCESOS PENALES TRAMITADOS
+        ANTE ELLA\",\"desGpar\":\"Bloque Democr\xE1tico Popular\",\"estadoId\":1,\"desEstado\":\"PRESENTADO\",\"publico\":true,\"urgente\":false,\"periodoAnterior\":false,\"observado\":false,\"remitidaSentido\":null,\"remitidaProyectoLey\":null,\"remitidaPerParId\":null,\"remitidaPleyNum\":null,\"remitidaCodTipoParl\":null},\"seguimientos\":[{\"fecha\":\"2026-07-22T00:00:00.000-05:00\",\"desEstado\":\"PRESENTADO\",\"desComisiones\":null,\"detalle\":\"PROYECTO
         DE LEY QUE RESTITUYE LA COMPETENCIA DE LA JURISDICCI\xD3N ORDINARIA SOBRE
         LOS PROCESOS PENALES SEGUIDOS CONTRA MILITARES Y POLIC\xCDAS\",\"observacion\":\"PROYECTO
         DE LEY QUE RESTITUYE LA COMPETENCIA DE LA JURISDICCI\xD3N ORDINARIA SOBRE
@@ -687,11 +783,10 @@ interactions:
         14864.pdf\",\"descripcion\":\"PL 14864\",\"enlace\":null,\"publico\":true,\"activo\":true}],\"seguimientoPleyId\":104111}],\"acumulados\":[],\"documentosAnexos\":[],\"estudioComisiones\":[],\"subseccionesEstudioComision\":[],\"firmantes\":[{\"firmanteId\":92463,\"tipoFirmanteId\":1,\"congresistaId\":71,\"nombre\":\"Luque
         Ibarra, Ruth\",\"dni\":\"40204874\",\"sexo\":\"F\",\"pagWeb\":\"https://www3.congreso.gob.pe/congresistas2021/RuthLuque/\"},{\"firmanteId\":92464,\"tipoFirmanteId\":2,\"congresistaId\":17,\"nombre\":\"Baz\xE1n
         Narro, Sigrid Tesoro\",\"dni\":\"72200895\",\"sexo\":\"F\",\"pagWeb\":\"https://www3.congreso.gob.pe/congresistas2021/SigridBazan/\"},{\"firmanteId\":92465,\"tipoFirmanteId\":2,\"congresistaId\":92,\"nombre\":\"Paredes
-        Piqu\xE9, Susel Ana Mar\xEDa\",\"dni\":\"08185259\",\"sexo\":\"F\",\"pagWeb\":\"https://www3.congreso.gob.pe/congresistas2021/SuselParedes/\"}]},\"timestamp\":\"2026-11-19T14:46:39.150-05:00\"}"
+        Piqu\xE9, Susel Ana Mar\xEDa\",\"dni\":\"08185259\",\"sexo\":\"F\",\"pagWeb\":\"https://www3.congreso.gob.pe/congresistas2021/SuselParedes/\"}]},\"timestamp\":\"2026-12-10T18:40:28.346-05:00\"}"
     headers:
       access-control-allow-credentials:
-      - 'true'
-      - 'true'
+      - true,true
       access-control-allow-headers:
       - '*'
       access-control-allow-methods:
@@ -702,17 +797,13 @@ interactions:
       - '3600'
       cache-control:
       - no-cache, no-store, max-age=0, must-revalidate
-      connection:
-      - keep-alive
-      content-length:
-      - '2819'
       content-security-policy:
       - frame-ancestors 'self' https://congreso.gob.pe https://*.congreso.gob.pe https://congreso.net
         https://*.congreso.net;
       content-type:
       - application/json; charset=UTF-8
       date:
-      - Thu, 19 Nov 2026 19:46:39 GMT
+      - Thu, 10 Dec 2026 23:40:28 GMT
       expires:
       - '0'
       permissions-policy:
@@ -721,6 +812,8 @@ interactions:
       - no-cache
       referrer-policy:
       - unsafe-url
+      server:
+      - volt-adc
       strict-transport-security:
       - max-age=63072000; includeSubDomains; preload
       - max-age=31536000 ; includeSubDomains
@@ -733,96 +826,21 @@ interactions:
       - 1.1 kong/3.10.0.2-enterprise-edition
       x-content-type-options:
       - nosniff
+      x-envoy-upstream-service-time:
+      - '715'
       x-frame-options:
       - DENY
       x-kong-proxy-latency:
       - '0'
       x-kong-request-id:
-      - 9360c1118e04317f2cf30301a2b0971d
+      - 6164a408464e320bd1a03b4adf981639
       x-kong-upstream-latency:
-      - '59'
+      - '84'
+      x-volterra-location:
+      - b-sp4-sao
       x-xss-protection:
       - 1; mode=block
     status:
       code: 200
       message: OK
-- request:
-    body: ''
-    headers:
-      accept:
-      - application/json, text/html, */*
-      accept-encoding:
-      - gzip, deflate, br
-      accept-language:
-      - es-PE,es;q=0.9
-      connection:
-      - keep-alive
-      host:
-      - api.congreso.gob.pe
-      referer:
-      - https://wb2server.congreso.gob.pe/spley-portal/
-    method: GET
-    uri: https://api.congreso.gob.pe/spley-portal-service/expediente/ICnrsvoH7U-3Sjp2uTAa2A/TGt54DUjVCeW2NVOughS7Q/opinion-ciudadana?codTipoParl=C
-  response:
-    body:
-      string: '{"code":404,"status":"No handler found for GET /spley-portal-service/expediente/ICnrsvoH7U-3Sjp2uTAa2A/TGt54DUjVCeW2NVOughS7Q/opinion-ciudadana","message":"No
-        handler found for GET /spley-portal-service/expediente/ICnrsvoH7U-3Sjp2uTAa2A/TGt54DUjVCeW2NVOughS7Q/opinion-ciudadana","timestamp":"2026-11-19T14:46:39.321-05:00"}'
-    headers:
-      access-control-allow-credentials:
-      - 'true'
-      - 'true'
-      access-control-allow-headers:
-      - '*'
-      access-control-allow-methods:
-      - GET, POST, PUT, DELETE, OPTIONS, PATCH
-      access-control-expose-headers:
-      - Content-Disposition, Content-Length, Content-Type
-      access-control-max-age:
-      - '3600'
-      cache-control:
-      - no-cache, no-store, max-age=0, must-revalidate
-      connection:
-      - keep-alive
-      content-length:
-      - '323'
-      content-security-policy:
-      - frame-ancestors 'self' https://congreso.gob.pe https://*.congreso.gob.pe https://congreso.net
-        https://*.congreso.net;
-      content-type:
-      - application/json; charset=UTF-8
-      date:
-      - Thu, 19 Nov 2026 19:46:39 GMT
-      expires:
-      - '0'
-      permissions-policy:
-      - fullscreen=(self)
-      pragma:
-      - no-cache
-      referrer-policy:
-      - unsafe-url
-      strict-transport-security:
-      - max-age=63072000; includeSubDomains; preload
-      - max-age=31536000 ; includeSubDomains
-      - max-age=31536000; includeSubDomains; preload
-      transfer-encoding:
-      - chunked
-      vary:
-      - Origin,Access-Control-Request-Method,Access-Control-Request-Headers
-      via:
-      - 1.1 kong/3.10.0.2-enterprise-edition
-      x-content-type-options:
-      - nosniff
-      x-frame-options:
-      - DENY
-      x-kong-proxy-latency:
-      - '1'
-      x-kong-request-id:
-      - 76e60c3e2fa5333cf420ff13f36ac22e
-      x-kong-upstream-latency:
-      - '3'
-      x-xss-protection:
-      - 1; mode=block
-    status:
-      code: 404
-      message: Not Found
 version: 1

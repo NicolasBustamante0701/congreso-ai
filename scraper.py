@@ -452,11 +452,55 @@ def _etiqueta_periodos(items: list[dict]) -> str:
     return " y ".join(_periodo_desde_perpar(p) for p in pers)
 
 
-# Catálogo completo de cada periodo y cámara. lista-con-filtro IGNORA `size`
-# y `page` (verificado el 19/11/2026: size=5 devuelve los 14 864 proyectos de
-# 2021-2026, ~9 MB y ~6 s), así que cada búsqueda por tema o autor bajaba el
-# periodo entero. Se guarda un rato: el periodo vigente cambia en el día, el
-# anterior ya está cerrado.
+# Paginación de lista-con-filtro desde el 10/12/2026: `rowStart` (desde 0) y
+# `pageSize` (máximo 200); la respuesta trae `rowsTotal`. Con el formato
+# anterior (`page`/`size`) responde 400 "Paginación no válida", y eso dejó
+# caída toda búsqueda de proyectos. `pageNumber` se acepta pero no avanza.
+SPLEY_PAGINA = 200
+SPLEY_PAGINAS_EN_PARALELO = 8
+
+
+async def _lista_spley(c, filtros: dict, tope: int | None = None,
+                       timeout: float = TIMEOUT) -> list[dict]:
+    """Todas las páginas de lista-con-filtro para esos filtros (o las `tope` primeras filas)."""
+    async def pagina(desde: int, tam: int) -> dict:
+        r = await c.post(f"{SPLEY_API}/proyecto-ley/lista-con-filtro",
+                         json={**filtros, "rowStart": desde, "pageSize": tam},
+                         timeout=timeout)
+        if r.status_code != 200:
+            raise httpx.HTTPStatusError(f"SPLEY {r.status_code}", request=r.request, response=r)
+        return r.json().get("data") or {}
+
+    tam = min(SPLEY_PAGINA, tope or SPLEY_PAGINA)
+    primera = await pagina(0, tam)
+    items = list(primera.get("proyectos") or [])
+    total = int(primera.get("rowsTotal") or len(items))
+    if tope is not None:
+        total = min(total, tope)
+
+    sem = asyncio.Semaphore(SPLEY_PAGINAS_EN_PARALELO)
+
+    async def resto(desde):
+        async with sem:
+            return (await pagina(desde, tam)).get("proyectos") or []
+
+    for tanda in await asyncio.gather(*(resto(d) for d in range(tam, total, tam))):
+        items.extend(tanda)
+    # Si entra un proyecto nuevo mientras se pagina, todo se corre una fila y
+    # el último de una página reaparece primero en la siguiente.
+    vistos, out = set(), []
+    for p in items:
+        clave = p.get("proyectoLey") or id(p)
+        if clave not in vistos:
+            vistos.add(clave)
+            out.append(p)
+    return out
+
+
+# Catálogo completo de cada periodo y cámara: cada búsqueda por tema o autor
+# filtra del lado del cliente (SPLEY ignora strBusqueda), así que necesita el
+# periodo entero (14 864 proyectos en 2021-2026). Se guarda un rato: el periodo
+# vigente cambia en el día, el anterior ya está cerrado.
 _catalogo_cache: dict[tuple[int, str], tuple[float, list[dict]]] = {}
 CATALOGO_TTL_VIGENTE = 10 * 60
 CATALOGO_TTL_CERRADO = 12 * 3600
@@ -467,14 +511,9 @@ async def _catalogo(c, per: int, cod: str) -> list[dict]:
     entrada = _catalogo_cache.get(clave)
     if entrada and time.monotonic() < entrada[0]:
         return entrada[1]
-    # Tope propio: el catálogo de 2021-2026 son ~9 MB y en frío llegó a
-    # tardar 25 s, justo el TIMEOUT general.
-    r = await c.post(f"{SPLEY_API}/proyecto-ley/lista-con-filtro",
-                     json={"page": 0, "size": 300, "perParId": per, "codTipoParl": cod},
-                     timeout=60)
-    if r.status_code != 200:
-        raise httpx.HTTPStatusError(f"SPLEY {r.status_code}", request=r.request, response=r)
-    items = r.json().get("data", {}).get("proyectos", []) or []
+    # Tope propio por página: en frío SPLEY a veces tarda más que el TIMEOUT
+    # general.
+    items = await _lista_spley(c, {"perParId": per, "codTipoParl": cod}, timeout=60)
     for p in items:
         p["_perPar"] = per
         p["_camara"] = cod
@@ -500,7 +539,7 @@ async def _spley_proyectos(c, payload: dict, min_items: int = 1,
     out: list[dict] = []
     # Sin filtros reales (comisionId) el pedido es el catálogo entero: va por
     # la caché.
-    solo_catalogo = not (set(payload) - {"page", "size"})
+    solo_catalogo = not payload
     for per in periodos or await _periodos():
         camaras = list(CAMARAS) if per >= PER_PAR_BICAMERAL else ["C"]
         for cod in camaras:
@@ -508,12 +547,8 @@ async def _spley_proyectos(c, payload: dict, min_items: int = 1,
                 if solo_catalogo:
                     out.extend(await _catalogo(c, per, cod))
                     continue
-                r = await c.post(f"{SPLEY_API}/proyecto-ley/lista-con-filtro",
-                                 json={**payload, "perParId": per,
-                                       "codTipoParl": cod})
-                if r.status_code != 200:
-                    continue
-                for p in r.json().get("data", {}).get("proyectos", []):
+                for p in await _lista_spley(c, {**payload, "perParId": per,
+                                                "codTipoParl": cod}):
                     p["_perPar"] = per
                     p["_camara"] = cod
                     out.append(p)
@@ -547,14 +582,12 @@ async def _proyectos_por_numero(c, numero, periodos: list[int] | None = None) ->
               if cam is None or cod == cam]
 
     async def una(per, cod):
-        r = await c.post(f"{SPLEY_API}/proyecto-ley/lista-con-filtro",
-                         json={"page": 0, "size": 20, "perParId": per,
-                               "codTipoParl": cod, "pleyNum": int(objetivo)})
-        r.raise_for_status()
+        proyectos = await _lista_spley(c, {"perParId": per, "codTipoParl": cod,
+                                           "pleyNum": int(objetivo)}, tope=20)
         out = []
         # Se vuelve a comparar el número: si un día la API ignora el filtro
         # (como ignora strBusqueda), devolvería el catálogo entero.
-        for p in r.json().get("data", {}).get("proyectos", []) or []:
+        for p in proyectos:
             if _num_proyecto(p.get("proyectoLey") or p.get("pleyNum")) == objetivo:
                 p["_perPar"] = per
                 p["_camara"] = cod
@@ -671,7 +704,7 @@ async def _fetch_spley_por_materia(materia: str, limit: int = 20, camara: str = 
     # (que ya pasa de 300) y nunca se miraba el Congreso 2021-2026.
     try:
         async with _client() as c:
-            all_items = await _spley_proyectos(c, {"page": 0, "size": 300},
+            all_items = await _spley_proyectos(c, {},
                                                min_items=10**9, periodos=periodos)
         if not all_items:
             return None
@@ -780,7 +813,7 @@ async def fetch_proyectos(autor=None, comision=None, numero=None, materia=None,
         # de 100 proyectos quedaba recortada por el fetch antes de llegar
         # siquiera al filtro.
         fetch_size = 300 if dias else limit
-        payload: dict = {"page": 0, "size": fetch_size}
+        payload: dict = {}
 
         # SPLEY ignora strBusqueda por completo (hasta un texto inexistente
         # devuelve el catálogo entero), así que número y autor se filtran del
@@ -810,7 +843,6 @@ async def fetch_proyectos(autor=None, comision=None, numero=None, materia=None,
 
         if filtro_local:
             # El filtro corre sobre el catálogo completo, no sobre `limit`.
-            payload["size"] = 300
             fetch_size = 300
         elif comision:
             try:

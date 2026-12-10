@@ -1,42 +1,42 @@
 {
-  "aviso": "Se muestran 3 de 26 resultados que cumplen el filtro. No afirmes que son todos: pide más con `limit` si necesitas el total real o el desglose por cámara.",
+  "aviso": "Se muestran 3 de 77 resultados que cumplen el filtro. No afirmes que son todos: pide más con `limit` si necesitas el total real o el desglose por cámara.",
   "fuente": "SPLEY — api.congreso.gob.pe",
   "items": [
     {
-      "autor": "Luis Eliseo Quispe Candia; Miguel Félix Huaman Cornejo; Édgar Dember Gonzales Polar",
-      "autores_restantes": 8,
-      "camara": "Diputados",
-      "enlace": "https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/888",
-      "estado": "PRESENTADO",
-      "fecha_presentacion": "19/11/2026",
-      "numero": "00888-2026-2031-CD",
-      "proponente": "Cámara de Diputados",
-      "titulo": "PROPOSICIÓN LEGISLATIVA QUE MODIFICA LA LEY 30936, LEY QUE PROMUEVE Y REGULA EL USO DE LA BICICLETA COMO MEDIO DE TRANSPORTE SOSTENIBLE; PARA FOMENTAR EL DESARROLLO DE LA INFRAESTRUCTURA CICLOVIAL SEGURA Y LOS SISTEMAS DE BICICLETAS PÚBLICAS "
-    },
-    {
-      "autor": "Alejandro José Manay Pillaca; Ernesto Alonzo Zunini Yerren; César Hugo Tito Rojas",
-      "autores_restantes": 5,
-      "camara": "Diputados",
-      "enlace": "https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/887",
-      "estado": "PRESENTADO",
-      "fecha_presentacion": "19/11/2026",
-      "numero": "00887-2026-2031-CD",
-      "proponente": "Cámara de Diputados",
-      "titulo": "PROPOSICIÓN LEGISLATIVA QUE GARANTIZA LA ATENCIÓN GRATUITA, PREFERENTE Y PERMANENTE PARA EL RESTABLECIMIENTO INTEGRAL DE LA SALUD FÍSICA Y MENTAL DE LAS PERSONAS CIVILES AFECTADAS Y SUS FAMILIARES CON OCASIÓN DE LAS PROTESTAS SOCIALES OCURRIDAS ENTRE DICIEMBRE DE 2022 Y MARZO DE 2023."
-    },
-    {
-      "autor": "Édgar Adrián Alvarón De la Cruz; Víctor Eduardo Piñán Mamani; José Ricardo Yataco Torrealva",
+      "autor": "Mady Verónica Yonz Nuñez; Roxana María Rocha Gallegos; Aldo Antonio Bravo Quispe",
       "autores_restantes": 3,
       "camara": "Diputados",
-      "enlace": "https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/886",
+      "enlace": "https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/1100",
       "estado": "PRESENTADO",
-      "fecha_presentacion": "19/11/2026",
-      "numero": "00886-2026-2031-CD",
+      "fecha_presentacion": "10/12/2026",
+      "numero": "01100-2026-2031-CD",
       "proponente": "Cámara de Diputados",
-      "titulo": "PROPOSICIÓN LEGISLATIVA QUE INCORPORA A LOS INSTITUTOS PÚBLICOS DE INVESTIGACIÓN COMO BENEFICIARIOS DEL CANON."
+      "titulo": "PROPOSICIÓN LEGISLATIVA QUE FACILITA LA REACTIVACIÓN DE OBRAS PÚBLICAS PARALIZADAS MEDIANTE OBRAS POR IMPUESTOS Y LA INTERVENCIÓN SECTORIAL."
+    },
+    {
+      "autor": "Paola Isabel Martínez Paitan; Roxana María Rocha Gallegos; Christian Aranda Vásquez",
+      "autores_restantes": 5,
+      "camara": "Diputados",
+      "enlace": "https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/1099",
+      "estado": "PRESENTADO",
+      "fecha_presentacion": "10/12/2026",
+      "numero": "01099-2026-2031-CD",
+      "proponente": "Cámara de Diputados",
+      "titulo": "PROPOSICIÓN LEGISLATIVA QUE MODIFICA EL LITERAL D), DEL NUMERAL 2, DEL ARTÍCULO 46 Y EL ARTÍCULO 323 DEL CÓDIGO PENAL, EN MATERIA DE CIRCUNSTANCIAS AGRAVANTES Y DELITO DE DISCRIMINACIÓN E INCITACIÓN A LA DISCRIMINACIÓN."
+    },
+    {
+      "autor": "Mady Verónica Yonz Nuñez; Roxana María Rocha Gallegos; Leo Miguel De Paz Lancho",
+      "autores_restantes": 3,
+      "camara": "Diputados",
+      "enlace": "https://wb2server.congreso.gob.pe/spley-portal/#/diputados/expediente/2026/1098",
+      "estado": "PRESENTADO",
+      "fecha_presentacion": "10/12/2026",
+      "numero": "01098-2026-2031-CD",
+      "proponente": "Cámara de Diputados",
+      "titulo": "PROPOSICIÓN LEGISLATIVA QUE MODIFICA EL ARTÍCULO 303-A DEL CÓDIGO PENAL PARA FORTALECER LA LUCHA CONTRA EL TRÁFICO ILÍCITO DE MIGRANTES."
     }
   ],
   "total": 3,
-  "total_disponible": 26,
+  "total_disponible": 77,
   "truncado": true
 }

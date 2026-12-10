@@ -560,17 +560,16 @@ async def test_numero_se_busca_con_el_filtro_pleynum(monkeypatch):
     pedidos = []
 
     class Resp:
+        status_code = 200
+
         def __init__(self, data):
             self._data = data
 
-        def raise_for_status(self):
-            pass
-
         def json(self):
-            return {"data": {"proyectos": self._data}}
+            return {"data": {"proyectos": self._data, "rowsTotal": len(self._data)}}
 
     class Cliente:
-        async def post(self, url, json):
+        async def post(self, url, json, timeout=None):
             pedidos.append((json["perParId"], json["codTipoParl"], json.get("pleyNum")))
             if (json["perParId"], json["codTipoParl"]) == (2026, "D"):
                 return Resp([{"pleyNum": 791, "proyectoLey": "00791-2026-2031-CD",
@@ -588,6 +587,47 @@ async def test_numero_se_busca_con_el_filtro_pleynum(monkeypatch):
     sin_periodo = await scraper._proyectos_por_numero(Cliente(), "791")
     assert [p["proyectoLey"] for p in sin_periodo] == ["00791-2026-2031-CD", "00791/2021-CR"]
     assert sin_periodo[1]["_perPar"] == 2021
+
+
+async def test_lista_spley_pagina_con_rowstart():
+    """
+    El 10/12/2026 SPLEY pasó a paginar con rowStart/pageSize (máximo 200) y a
+    responder 400 al formato page/size: se cayó toda búsqueda de proyectos.
+    """
+    import scraper
+
+    catalogo = [{"proyectoLey": f"{n:05d}-2026-2031-CD"} for n in range(450, 0, -1)]
+    pedidos = []
+
+    class Resp:
+        status_code = 200
+
+        def __init__(self, data):
+            self._data = data
+
+        def json(self):
+            return {"data": self._data}
+
+    class Cliente:
+        async def post(self, url, json, timeout=None):
+            pedidos.append(json)
+            assert "page" not in json and "size" not in json
+            assert json["pageSize"] <= 200
+            desde = json["rowStart"]
+            # Entra un proyecto nuevo mientras se pagina: todo se corre una fila.
+            base = catalogo if desde == 0 else [{"proyectoLey": "00451-2026-2031-CD"}] + catalogo
+            return Resp({"proyectos": base[desde:desde + json["pageSize"]],
+                         "rowsTotal": len(base)})
+
+    items = await scraper._lista_spley(Cliente(), {"perParId": 2026, "codTipoParl": "D"})
+    numeros = [p["proyectoLey"] for p in items]
+    assert sorted(x["rowStart"] for x in pedidos) == [0, 200, 400]
+    assert len(numeros) == len(set(numeros))
+    assert set(numeros) >= {p["proyectoLey"] for p in catalogo}
+
+    pedidos.clear()
+    primeros = await scraper._lista_spley(Cliente(), {"pleyNum": 7}, tope=20)
+    assert len(primeros) == 20 and [x["rowStart"] for x in pedidos] == [0]
 
 
 def test_formula_legal_lee_el_pdf_del_proyecto_no_el_oficio():
