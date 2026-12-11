@@ -166,6 +166,9 @@ html, body { height: 100%; overflow: hidden; }
   padding: 6px 10px; border-radius: var(--d-r-sm); background: var(--d-surface-2); border: 1px solid var(--d-line); }
 .msg-acciones { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .table-wrap { position: relative; overflow-x: auto; margin: 4px 0 12px; }
+/* Calendario del día (services/calendario.py): página blanca imprimible dentro del chat. */
+.chat-cal { margin: 8px 0 12px; border-radius: 8px; overflow: hidden; background: #fff; border: 1px solid var(--border, #333); }
+.chat-cal iframe { display: block; width: 100%; min-height: 240px; border: 0; background: #fff; }
 .table-wrap table { margin: 0; }
 .table-wrap .copy-btn { position: absolute; top: 6px; right: 6px; opacity: 0; }
 .table-wrap:hover .copy-btn, .table-wrap .copy-btn:focus-visible { opacity: 1; }

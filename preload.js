@@ -6,7 +6,7 @@ if (process.platform === 'darwin') {
 }
 
 contextBridge.exposeInMainWorld('electronAPI', {
-  exportPDF:     (html)    => ipcRenderer.invoke('export-pdf',    html),
+  exportPDF:     (html, nombre) => ipcRenderer.invoke('export-pdf', html, nombre),
   exportWord:    (content) => ipcRenderer.invoke('export-word',   content),
   openExternal:  (url)     => ipcRenderer.invoke('open-external', url),
   saveHistory:   (data)    => ipcRenderer.invoke('save-history',  data),

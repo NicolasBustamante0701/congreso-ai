@@ -2950,11 +2950,13 @@ def _unir_visor(agenda: list[dict], visor: list[dict]) -> list[dict]:
     return sorted(agenda + nuevas, key=_orden)
 
 
-async def fetch_agenda_camaras(dias: int = 2, camara: str = None):
+async def fetch_agenda_camaras(dias: int = 2, camara: str = None, desde: date | None = None):
     """
     Obtiene la agenda parlamentaria bicameral desde comunicaciones.congreso.gob.pe/agenda.
     Cubre Senado, Cámara de Diputados, Pleno del Congreso y Comisiones.
     `camara` filtra opcionalmente: 'senado', 'diputados', 'pleno', 'comision'.
+    `desde`: primer día (por defecto hoy, hora de Lima); lo usa el calendario
+    que arma Diana para "el viernes" o "el 12/12".
 
     Un request por día, en paralelo (antes era secuencial: con dias=14 tardaba
     ~22s porque cada día es un GET aparte a un WordPress que no tiene endpoint
@@ -2963,7 +2965,7 @@ async def fetch_agenda_camaras(dias: int = 2, camara: str = None):
     """
     from datetime import timedelta
 
-    today = ahora_lima().date()
+    today = desde or ahora_lima().date()
 
     async def _un_dia(c, dia):
         url = f"{AGENDA_COMUNICACIONES}/{dia.year}/{dia.month}/{dia.day}/"

@@ -1,10 +1,10 @@
 """Rutas de páginas y estado del servicio."""
 import asyncio
 import os
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, Query
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse
 
 from config import LLM_API_KEY, ahora_lima, static_file
 from scraper import (
@@ -15,7 +15,7 @@ from scraper import (
     fetch_integrantes_todas,
     fetch_proyectos,
 )
-from services import sse
+from services import calendario, sse
 from services.agenda_formato import partes as partes_agenda
 
 router = APIRouter()
@@ -234,6 +234,20 @@ async def agenda(dias: int = Query(14, ge=1, le=31)):
                 "actualizado": ahora_lima().strftime("%d/%m/%Y %H:%M"),
                 "sesiones": _con_partes(_sesiones_ordenadas(r, solo_futuras=False))}
     return await _cacheado(f"agenda:{dias}", producir)
+
+
+@router.get("/agenda/calendario")
+async def agenda_calendario(desde: str | None = None, dias: int = Query(2, ge=1, le=calendario.DIAS_MAX),
+                            formato: str = "html"):
+    """Calendario de horas × días (services/calendario): HTML imprimible o texto para WhatsApp."""
+    try:
+        inicio = date.fromisoformat(desde) if desde else ahora_lima().date()
+    except ValueError:
+        inicio = ahora_lima().date()
+    d = await calendario.datos(inicio, dias)
+    if formato == "texto":
+        return PlainTextResponse(calendario.texto(d))
+    return HTMLResponse(calendario.html(d))
 
 
 # ── Comisiones ─────────────────────────────────────────────────
