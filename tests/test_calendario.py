@@ -120,7 +120,7 @@ async def test_ruta_y_chat_usan_la_agenda_oficial():
     calendario._CACHE.clear()
     agenda = {"sesiones": [_s("10:00 AM", "Sesión del Pleno", "Diputado Oscar Reto")]}
     with patch("scraper.fetch_agenda_camaras", new=AsyncMock(return_value=agenda)) as f, \
-         patch("services.orchestrator.llm") as llm:
+         patch("services.orchestrator.llm") as llm, patch("routers.chat.LLM_API_KEY", "k"):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as c:
             r = await c.get("/agenda/calendario?desde=2026-12-10&dias=1")
             assert r.status_code == 200 and "Sesión del Pleno" in r.text
