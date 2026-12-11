@@ -328,6 +328,8 @@
   const FRECUENTES = [
     { grupo: 'Agenda', t: 'Agenda de comisiones', d: 'Próximos 2 días, Senado y Diputados',
       cmd: 'Dame la agenda de sesiones de comisiones de los próximos 2 días en SENADO y DIPUTADOS, en un cuadro con fecha, hora, lugar y link' },
+    { grupo: 'Agenda', t: 'Calendario del día', d: 'Hoy y mañana por hora, en PDF',
+      cmd: 'Dame el calendario de hoy y mañana con horas y agenda de cada cámara' },
     { grupo: 'Agenda', t: 'Agenda del Pleno', d: 'Dictámenes, mociones e insistencias',
       cmd: 'Dame un resumen de la estructura de la Agenda del Pleno (cuántos dictámenes, cuántas denuncias constitucionales, mociones e insistencias hay agendados)' },
     { grupo: 'Legislación', t: 'Proyectos de los últimos 15 días', d: 'Cuadro por temas',
@@ -537,7 +539,56 @@
   }
   function pintar(msgEl, texto) {
     msgEl.classList.remove('is-pensando');
-    msgEl.querySelector('.msg-md').innerHTML = md(texto);
+    const cont = msgEl.querySelector('.msg-md');
+    const cal = extraerCalendario(texto);
+    if (!cal) { cont.innerHTML = md(texto); return; }
+    // El iframe se reusa: volver a crearlo en cada pintada lo recargaba.
+    const previo = cont.querySelector('.chat-cal');
+    const igual = previo && previo.dataset.src === cal.src;
+    cont.innerHTML = md(cal.antes) + (igual ? '<div data-cal-lugar></div>' : calendarioHtml(cal)) + md(cal.despues);
+    if (igual) cont.querySelector('[data-cal-lugar]').replaceWith(previo);
+    else ajustarAltoCalendario(cont.querySelector('.chat-cal iframe'));
+  }
+
+  // ── Calendario del día (services/calendario.py) ──
+  // El servidor manda una línea [[calendario:AAAA-MM-DD:N]] y acá se cambia
+  // por la grilla, servida como página aparte (/agenda/calendario).
+  const MARCA_CAL = /^\[\[calendario:(\d{4}-\d{2}-\d{2}):(\d)\]\]$/m;
+  function extraerCalendario(texto) {
+    const m = String(texto || '').match(MARCA_CAL);
+    if (!m) return null;
+    const q = `desde=${m[1]}&dias=${m[2]}`;
+    return { desde: m[1], dias: +m[2], src: `/agenda/calendario?${q}`, texto: `/agenda/calendario?${q}&formato=texto`,
+      antes: texto.slice(0, m.index), despues: texto.slice(m.index + m[0].length) };
+  }
+  function calendarioHtml(cal) {
+    return `<div class="chat-cal" data-src="${esc(cal.src)}"><iframe src="${esc(cal.src)}" title="Calendario de la agenda del Congreso" loading="lazy"></iframe></div>`;
+  }
+  function ajustarAltoCalendario(iframe) {
+    if (!iframe) return;
+    iframe.addEventListener('load', () => {
+      const doc = iframe.contentDocument;
+      if (!doc) return;
+      const ajustar = () => { iframe.style.height = doc.documentElement.scrollHeight + 'px'; };
+      ajustar();
+      new ResizeObserver(ajustar).observe(doc.body);
+    });
+  }
+  async function guardarCalendarioPdf(cal, btn) {
+    return conBoton(btn, async () => {
+      if (!api) { const w = window.open(cal.src, '_blank'); if (w) w.addEventListener('load', () => w.print()); return; }
+      const r = await fetch(cal.src);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const r2 = await api.exportPDF(await r.text(), `Agenda-Congreso-${cal.desde}.pdf`);
+      if (r2?.error) throw new Error(r2.error);
+    });
+  }
+  async function copiarCalendarioTexto(cal, btn) {
+    try {
+      const r = await fetch(cal.texto);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      copiar(await r.text(), btn);
+    } catch (e) { alert('No se pudo copiar el calendario: ' + e.message); }
   }
   function pintarEstado(msgEl, estado) {
     msgEl.querySelector('.msg-md').innerHTML = ESCRIBIENDO(estado);
@@ -672,6 +723,13 @@
       b.addEventListener('click', () => fn(b));
       acciones.appendChild(b);
     };
+    const cal = extraerCalendario(texto);
+    if (cal) {
+      boton('Guardar PDF', (b) => guardarCalendarioPdf(cal, b));
+      boton('Copiar para WhatsApp', (b) => copiarCalendarioTexto(cal, b));
+      msgEl.querySelector('.msg-body').appendChild(acciones);
+      return;
+    }
     boton('Copiar', (b) => copiar(texto, b));
     if (/\n\|?\s*:?-{3,}/.test(texto) || texto.length > 600) {
       boton('Exportar Word', (b) => exportWord(texto, b));

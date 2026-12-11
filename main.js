@@ -550,11 +550,14 @@ ipcMain.handle('open-external', (e, url) => {
 });
 
 // ── IPC: exportar PDF ────────────────────────────────────────
-ipcMain.handle('export-pdf', async (event, html) => {
+ipcMain.handle('export-pdf', async (event, html, nombre) => {
   const date = new Date().toISOString().slice(0, 10);
+  // Nombre sugerido por la vista (el calendario: "Agenda-Congreso-2026-12-10.pdf").
+  const sugerido = typeof nombre === 'string' && /^[\w.-]{1,80}\.pdf$/.test(nombre)
+    ? nombre : `Resumen-Congreso-${date}.pdf`;
   const { filePath } = await dialog.showSaveDialog(win, {
     title: 'Guardar PDF',
-    defaultPath: path.join(os.homedir(), `Resumen-Congreso-${date}.pdf`),
+    defaultPath: path.join(os.homedir(), sugerido),
     filters: [{ name: 'PDF', extensions: ['pdf'] }],
   });
   if (!filePath) return { ok: false };
@@ -564,7 +567,8 @@ ipcMain.handle('export-pdf', async (event, html) => {
 
   const pdfWin = new BrowserWindow({ show: false });
   await pdfWin.loadFile(tmp);
-  const data = await pdfWin.webContents.printToPDF({ printBackground: true, pageSize: 'A4' });
+  // preferCSSPageSize: el calendario de 3+ días pide A4 apaisado con @page.
+  const data = await pdfWin.webContents.printToPDF({ printBackground: true, pageSize: 'A4', preferCSSPageSize: true });
   pdfWin.destroy();
   try { fs.unlinkSync(tmp); } catch {}
   fs.writeFileSync(filePath, data);

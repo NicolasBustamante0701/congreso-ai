@@ -20,7 +20,7 @@ from types import SimpleNamespace
 
 from config import ahora_lima, logger
 from scraper import fetch_transcript_youtube
-from services import documentos, llm, sse, tool_cache
+from services import calendario, documentos, llm, sse, tool_cache
 from services.observability import timed
 from services.prompt_registry import (
     EXTENSIONES,
@@ -1210,6 +1210,18 @@ class ChatOrchestrator:
         async for ev in self._stream_final(msgs, max_tokens=6000):
             yield ev
 
+    async def _run_calendario(self):
+        desde, dias = calendario.dias_pedidos(self.last_msg, self.hoy_fecha)
+        yield sse.status("Armando el calendario con la agenda oficial...")
+        d = await calendario.datos(desde, dias)
+        self.tools_usados.append("calendario")
+        partes = [f"## Agenda del Congreso — {calendario.titulo_fechas(d['fechas'])}", ""]
+        if not d["error"] and d["tarjetas"]:
+            partes += [calendario.marca(desde, dias), ""]
+        partes.append(calendario.resumen(d))
+        yield sse.text("\n".join(partes) + "\n")
+        yield sse.DONE
+
     async def _inject_transcript(self):
         """
         Busca el transcript del video de YouTube del último mensaje y lo mete
@@ -1905,6 +1917,14 @@ class ChatOrchestrator:
         logger.info("Chat: %d mensajes, resumen=%s, proyectos_dias=%s, conversacional=%s, atajo=%s",
                     len(self.messages), self.is_resumen, self.forzar_dias_proyectos,
                     self.es_conversacional, self._short_circuit)
+
+        # "Dame el calendario de hoy": grilla armada con la agenda oficial,
+        # sin modelo (services/calendario). Sobre un PDF cargado no: ahí
+        # "calendario" es parte de la pregunta sobre el documento.
+        if not self.is_resumen and not self.analizar_documento and calendario.pide_calendario(self.last_msg):
+            async for ev in self._run_calendario():
+                yield ev
+            return
 
         if self._short_circuit:
             async for ev in self._run_short_circuit():
