@@ -128,7 +128,9 @@ async def test_ruta_y_chat_usan_la_agenda_oficial():
             r = await c.get("/agenda/calendario?desde=2026-12-10&dias=1&formato=texto")
             assert r.text.startswith("*Agenda del Congreso")
 
-            r = await c.post("/chat", json={"messages": [{"role": "user", "content": "dame el calendario de hoy"}]})
+            # Con fecha fija: "de hoy" hacía fallar el test cualquier día que no
+            # fuera el 10/12/2026, y con él el release de cada push a main.
+            r = await c.post("/chat", json={"messages": [{"role": "user", "content": "dame el calendario del día 10/12/2026"}]})
         assert "[[calendario:" in r.text and "1 actividad: 1 de Diputados" in r.text
         assert not llm.method_calls, "el calendario no pasa por el modelo"
     calendario._CACHE.clear()
