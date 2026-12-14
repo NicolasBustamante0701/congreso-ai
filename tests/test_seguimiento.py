@@ -92,5 +92,39 @@ async def test_busqueda_informa_la_fuente_caida():
 
 
 async def test_busqueda_reconoce_numero_de_proyecto():
-    r = await busqueda.buscar("00571-2026-2031-CD")
-    assert r["numero"] == "00571-2026-2031-CD" and "proyectos" not in r["fuentes"]
+    proyecto = {"numero": "00571-2026-2031-CD", "titulo": "Ley X", "estado": "EN COMISIÓN",
+                "fecha_presentacion": "01/10/2026", "camara": "Diputados", "enlace": "https://x"}
+    fake = AsyncMock(return_value={"items": [proyecto]})
+    with patch("scraper.fetch_proyectos", fake):
+        r = await busqueda.buscar("00571-2026-2031-CD")
+    assert r["numero"] == "00571-2026-2031-CD" and "agenda" not in r["fuentes"]
+    assert fake.await_args.kwargs["numero"] == "00571-2026-2031-CD"
+    assert r["fuentes"]["proyectos"]["items"][0]["numero"] == "00571-2026-2031-CD"
+
+
+async def test_busqueda_numero_dentro_de_una_pregunta():
+    # Reportado el 14/12/2026: "de que trata el PL 00172-2026-2031?" se
+    # buscaba como tema y traía proyectos que solo decían "2026-2031".
+    fake = AsyncMock(return_value={"sin_datos": True, "mensaje": "no hay"})
+    with patch("scraper.fetch_proyectos", fake):
+        r = await busqueda.buscar("de que trata el PL 00172-2026-2031?")
+    assert fake.await_args.kwargs["numero"] == "00172-2026-2031"
+    f = r["fuentes"]["proyectos"]
+    assert f["estado"] == "ok" and f["total"] == 0 and "00172-2026-2031" in f["vacio"]
+
+
+@pytest.mark.parametrize("q,numero", [
+    ("de que trata el PL 00172-2026-2031?", "00172-2026-2031"),
+    ("14864/2025-CR", "14864/2025-CR"),
+    ("el 00172 - 2026 - 2031 - CD por favor", "00172-2026-2031-CD"),
+    ("PL 172", "172"),
+    ("P.L. N° 172 sobre crimen organizado", "172"),
+    ("proyecto de ley 172", "172"),
+    ("canon minero", None),
+    ("proyectos del periodo 2026-2031", None),
+    ("proyectos 2021-2026 sobre agua", None),
+    ("sesión del 14/12/2026", None),
+    ("ley 30220", None),
+])
+def test_numero_en_la_consulta(q, numero):
+    assert busqueda.numero_en(q) == numero

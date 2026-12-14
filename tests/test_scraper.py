@@ -141,6 +141,9 @@ async def test_lista_de_sinonimos_cae_a_coincidencia_parcial_avisada():
     # conformaba con los 300+ proyectos de 2026-2031 y daba "no encontrado".
     ("14864/2025-CR", [2021]),
     ("00571-2026-2031-CD", [2026]),
+    # Sin sufijo de cámara también trae el periodo: antes salía None y se
+    # buscaba también en 2021-2026, donde existe otro 00172.
+    ("00172-2026-2031", [2026]),
     ("571", None),
 ])
 def test_periodos_de_numero(numero, periodos):

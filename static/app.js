@@ -1670,7 +1670,7 @@
       const sub = f.estado === 'ok' ? `${f.total} · ${esc(f.criterio || '')}` : '';
       const cuerpo = f.estado !== 'ok'
         ? `<div class="d-card-body"><div class="d-alert d-alert--danger">No se pudo consultar esta fuente (${esc(f.detalle || 'error')}). No significa que no haya resultados.</div></div>`
-        : f.items.length ? filas(f.items) : vacio('Sin coincidencias', vacioTxt);
+        : f.items.length ? filas(f.items) : vacio('Sin coincidencias', f.vacio || vacioTxt);
       return `<section class="d-card buscar-fuente"><div class="d-card-head"><h3 class="d-card-title">${titulo}</h3><span class="d-card-sub" title="${esc(f.criterio || '')}">${sub}</span></div><div class="lista">${cuerpo}</div></section>`;
     };
     const fp = r.fuentes.proyectos, ft = r.fuentes.transcripciones, fa = r.fuentes.agenda;
