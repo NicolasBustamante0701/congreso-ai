@@ -417,7 +417,8 @@ def _periodos_de_numero(numero) -> list[int] | None:
     periodo anterior salía como "no encontrado".
     """
     texto = str(numero or "")
-    m = re.search(r"-(\d{4})-\d{4}-", texto)
+    # El sufijo de cámara es opcional: "00172-2026-2031" también trae periodo.
+    m = re.search(r"-(\d{4})-\d{4}(?!\d)", texto)
     if m:
         return [int(m.group(1))]
     if "/" in texto:
